@@ -1,0 +1,7 @@
+name = "tfs-tile"
+compatibility_date = "2025-02-01"
+pages_build_output_dir = "dist"
+
+[[kv_namespaces]]
+binding = "LEADERBOARD"
+id = "76ffae755f304c9985643ace33c42d42"

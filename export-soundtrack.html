@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TFS_TILE Soundtrack Exporter</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05050c; color: #e8e8f0;
+    font-family: 'Courier New', monospace;
+    padding: 32px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 28px; letter-spacing: 6px; color: #7ae6ff; text-shadow: 0 0 12px #7ae6ff; margin-bottom: 8px; }
+  .sub { color: #888; letter-spacing: 3px; font-size: 12px; margin-bottom: 24px; }
+  .actions { display: flex; gap: 10px; margin: 16px 0 24px; flex-wrap: wrap; }
+  button {
+    padding: 10px 22px;
+    background: transparent; color: #7ae6ff; border: 2px solid #7ae6ff;
+    font-family: inherit; font-size: 13px; letter-spacing: 2px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover { background: #7ae6ff; color: #0a0a14; box-shadow: 0 0 16px #7ae6ff; }
+  button.gold { color: #ffd86b; border-color: #ffd86b; }
+  button.gold:hover { background: #ffd86b; color: #0a0a14; box-shadow: 0 0 18px #ffd86b; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:disabled:hover { background: transparent; box-shadow: none; }
+  .progress {
+    margin: 12px 0; padding: 12px;
+    background: rgba(20, 20, 40, 0.6);
+    border: 1px solid #2a2a4a;
+    font-size: 12px; color: #bbb; letter-spacing: 1px;
+    max-width: 720px;
+    min-height: 60px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 200px 1fr 120px 100px;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(20, 20, 40, 0.4);
+    border-left: 2px solid #444;
+    margin: 3px 0;
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .row.done { border-left-color: #b6ff6b; }
+  .row.error { border-left-color: #ff6b6b; }
+  .row .name { color: #fff; }
+  .row .desc { color: #888; font-size: 10px; }
+  .row .size { color: #ffd86b; }
+  .row button { padding: 4px 10px; font-size: 10px; letter-spacing: 1px; }
+  .group-title {
+    font-size: 12px; letter-spacing: 4px; color: #ff6bd4;
+    margin: 24px 0 8px;
+    text-shadow: 0 0 6px #ff6bd4;
+  }
+</style>
+</head>
+<body>
+<h1>TFS_TILE :: SOUNDTRACK EXPORTER</h1>
+<div class="sub">RENDERS THE FULL PROCEDURAL SOUNDPACK TO WAV FILES</div>
+
+<div class="actions">
+  <button id="renderAll" class="gold">RENDER &amp; DOWNLOAD ALL (ZIP)</button>
+  <button id="renderAllSeparate">RENDER &amp; DOWNLOAD SEPARATELY</button>
+</div>
+
+<div class="progress" id="status">Ready. Click a button to render.</div>
+
+<div id="trackList"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(() => {
+  const SAMPLE_RATE = 44100;
+
+  // ============================================================
+  // WAV ENCODER
+  // ============================================================
+  function audioBufferToWav(buffer) {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const samples = buffer.length;
+    const bytesPerSample = 2;
+    const blockAlign = numChannels * bytesPerSample;
+    const byteRate = sampleRate * blockAlign;
+    const dataSize = samples * blockAlign;
+    const totalSize = 44 + dataSize;
+    const ab = new ArrayBuffer(totalSize);
+    const view = new DataView(ab);
+    const writeStr = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, totalSize - 8, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);              // PCM
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);             // bits per sample
+    writeStr(36, 'data');
+    view.setUint32(40, dataSize, true);
+    let offset = 44;
+    const channels = [];
+    for (let ch = 0; ch < numChannels; ch++) channels.push(buffer.getChannelData(ch));
+    for (let i = 0; i < samples; i++) {
+      for (let ch = 0; ch < numChannels; ch++) {
+        let s = Math.max(-1, Math.min(1, channels[ch][i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  async function renderOffline(durationSec, buildFn) {
+    const ctx = new OfflineAudioContext(1, Math.ceil(SAMPLE_RATE * durationSec), SAMPLE_RATE);
+    buildFn(ctx);
+    const buffer = await ctx.startRendering();
+    return audioBufferToWav(buffer);
+  }
+
+  // ============================================================
+  // SHARED VOICE HELPERS (mirror the in-game synth)
+  // ============================================================
+  function sfxNote(ctx, t0, freq, dur, type = 'sine', vol = 0.08, slide = 0) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq + slide), t0 + dur);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0);
+    o.stop(t0 + dur);
+  }
+
+  function noiseBurst(ctx, t0, dur, peak, hpFreq) {
+    const bufSize = Math.floor(SAMPLE_RATE * dur);
+    const buf = ctx.createBuffer(1, bufSize, SAMPLE_RATE);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = hpFreq;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(peak, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.01);
+  }
+
+  function dashWhoosh(ctx, t0) {
+    const bufSize = Math.floor(SAMPLE_RATE * 0.15);
+    const buf = ctx.createBuffer(1, bufSize, SAMPLE_RATE);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2400, t0);
+    filter.frequency.exponentialRampToValueAtTime(400, t0 + 0.15);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.08, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+    src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    src.start(t0);
+    src.stop(t0 + 0.16);
+  }
+
+  // Sustained pad voice for ambients (no envelope decay)
+  function padVoice(ctx, freq, type, detune, sustainDur, peak) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    g.gain.setValueAtTime(0, 0);
+    g.gain.linearRampToValueAtTime(peak, 0.8);
+    g.gain.setValueAtTime(peak, sustainDur - 0.8);
+    g.gain.linearRampToValueAtTime(0, sustainDur);
+    o.connect(g);
+    o.start(0);
+    o.stop(sustainDur + 0.05);
+    return { osc: o, gain: g };
+  }
+
+  function pinkNoiseSrc(ctx, dur, peak, lowpassHz) {
+    const bufSize = Math.floor(SAMPLE_RATE * dur);
+    const buf = ctx.createBuffer(1, bufSize, SAMPLE_RATE);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufSize; i++) {
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      data[i] = last * 3;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = lowpassHz;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, 0);
+    g.gain.linearRampToValueAtTime(peak, 1.0);
+    g.gain.setValueAtTime(peak, dur - 1.0);
+    g.gain.linearRampToValueAtTime(0, dur);
+    src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    src.start(0);
+    src.stop(dur + 0.01);
+  }
+
+  function buildPad(ctx, ambient, dur) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = ambient.cutoff || 1500;
+    filter.Q.value = 0.6;
+
+    const sumGain = ctx.createGain();
+    sumGain.gain.setValueAtTime(0, 0);
+    sumGain.gain.linearRampToValueAtTime(ambient.volume || 0.04, 1.5);
+    sumGain.gain.setValueAtTime(ambient.volume || 0.04, dur - 1.5);
+    sumGain.gain.linearRampToValueAtTime(0, dur);
+
+    sumGain.connect(filter);
+    filter.connect(ctx.destination);
+
+    for (const cfg of ambient.oscs) {
+      const o = ctx.createOscillator();
+      o.type = cfg.type || 'sine';
+      o.frequency.value = cfg.freq;
+      o.detune.value = cfg.detune || 0;
+      o.connect(sumGain);
+      o.start(0);
+      o.stop(dur + 0.05);
+    }
+    if (ambient.lfo) {
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = ambient.lfo;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = ambient.lfoDepth || 0.01;
+      lfo.connect(lfoGain);
+      lfoGain.connect(sumGain.gain);
+      lfo.start(0);
+      lfo.stop(dur + 0.05);
+    }
+    if (ambient.noiseLevel && ambient.noiseLevel > 0) {
+      pinkNoiseSrc(ctx, dur, ambient.noiseLevel, ambient.cutoff || 500);
+    }
+  }
+
+  // ============================================================
+  // ASPECT AMBIENT DEFINITIONS (mirror in-game)
+  // ============================================================
+  const AMBIENTS = {
+    genesis: { volume: 0.045, cutoff: 1500, oscs: [
+      { type: 'sine', freq: 220, detune: 0 },
+      { type: 'sine', freq: 329.63, detune: 3 },
+    ]},
+    growth: { volume: 0.05, cutoff: 1800, lfo: 0.25, lfoDepth: 0.008, oscs: [
+      { type: 'triangle', freq: 146.83, detune: 0 },
+      { type: 'triangle', freq: 220, detune: -4 },
+      { type: 'triangle', freq: 293.66, detune: 5 },
+    ]},
+    apex: { volume: 0.05, cutoff: 2600, lfo: 0.4, lfoDepth: 0.006, oscs: [
+      { type: 'sawtooth', freq: 130.81, detune: -5 },
+      { type: 'sawtooth', freq: 164.81, detune: 4 },
+      { type: 'sawtooth', freq: 196, detune: -3 },
+      { type: 'triangle', freq: 392, detune: 0 },
+    ]},
+    decay: { volume: 0.06, cutoff: 900, lfo: 0.15, lfoDepth: 0.01, oscs: [
+      { type: 'sawtooth', freq: 110, detune: -4 },
+      { type: 'sawtooth', freq: 164.81, detune: 6 },
+      { type: 'sawtooth', freq: 207.65, detune: -5 },
+    ]},
+    void: { volume: 0.055, cutoff: 500, lfo: 0.08, lfoDepth: 0.015, noiseLevel: 0.008, oscs: [
+      { type: 'sine', freq: 55, detune: 0 },
+      { type: 'sine', freq: 82.4, detune: -3 },
+    ]},
+    confrontation: { volume: 0.07, cutoff: 700, lfo: 5, lfoDepth: 0.015, oscs: [
+      { type: 'sawtooth', freq: 73.42, detune: -5 },
+      { type: 'sawtooth', freq: 110, detune: 4 },
+      { type: 'square', freq: 55, detune: 0 },
+    ]},
+  };
+
+  // ============================================================
+  // SFX RENDERS (each builds a full clip into ctx)
+  // ============================================================
+  const SFX_RENDERS = {
+    pickup: { dur: 0.5, build: ctx => {
+      // x4 combo flavor — base + octave layer
+      sfxNote(ctx, 0, 600, 0.12, 'square', 0.06, 200);
+      sfxNote(ctx, 0, 1040, 0.09, 'triangle', 0.03, 300);
+    }},
+    pickup_max: { dur: 0.6, build: ctx => {
+      // x16 combo — full shimmer cascade
+      sfxNote(ctx, 0, 1080, 0.12, 'square', 0.06, 200);
+      sfxNote(ctx, 0, 2160, 0.09, 'triangle', 0.03, 300);
+      sfxNote(ctx, 0, 1620, 0.11, 'sine', 0.035, 260);
+      [0, 0.07, 0.14, 0.21].forEach((d, i) => sfxNote(ctx, d, 1760 + i*220, 0.07, 'triangle', 0.025, 100));
+    }},
+    dash: { dur: 0.25, build: ctx => {
+      sfxNote(ctx, 0, 220, 0.18, 'sawtooth', 0.05, -100);
+      dashWhoosh(ctx, 0);
+    }},
+    hit: { dur: 0.5, build: ctx => {
+      sfxNote(ctx, 0, 120, 0.3, 'sawtooth', 0.12, -80);
+      sfxNote(ctx, 0, 80, 0.35, 'square', 0.08, -40);
+      sfxNote(ctx, 0, 45, 0.25, 'sine', 0.18, -20);
+      sfxNote(ctx, 0.03, 30, 0.4, 'sine', 0.12, -10);
+    }},
+    graze: { dur: 0.15, build: ctx => {
+      sfxNote(ctx, 0, 900, 0.08, 'triangle', 0.04, 400);
+    }},
+    wave: { dur: 0.55, build: ctx => {
+      sfxNote(ctx, 0,    330, 0.15, 'sine', 0.08);
+      sfxNote(ctx, 0.08, 440, 0.15, 'sine', 0.08);
+      sfxNote(ctx, 0.16, 660, 0.25, 'sine', 0.08);
+    }},
+    die: { dur: 1.6, build: ctx => {
+      sfxNote(ctx, 0,    55, 0.5, 'sine', 0.2, -25);
+      sfxNote(ctx, 0,    38, 0.7, 'sine', 0.14, -15);
+      sfxNote(ctx, 0,    220, 0.6, 'sawtooth', 0.1, -160);
+      sfxNote(ctx, 0,    110, 0.7, 'square', 0.08, -80);
+      sfxNote(ctx, 0.08, 440, 0.35, 'triangle', 0.07, -220);
+      sfxNote(ctx, 0.16, 349.23, 0.45, 'triangle', 0.06, -180);
+      sfxNote(ctx, 0.24, 293.66, 0.6, 'sine', 0.06, -150);
+      sfxNote(ctx, 0.4,  73.42, 0.9, 'sine', 0.1, -40);
+    }},
+    card: { dur: 0.35, build: ctx => {
+      sfxNote(ctx, 0,    660, 0.1, 'triangle', 0.06);
+      sfxNote(ctx, 0.06, 990, 0.18, 'triangle', 0.06);
+    }},
+    levelup: { dur: 0.6, build: ctx => {
+      sfxNote(ctx, 0,    523, 0.12, 'sine', 0.1);
+      sfxNote(ctx, 0.08, 784, 0.15, 'sine', 0.1);
+      sfxNote(ctx, 0.18, 1046, 0.3, 'sine', 0.1);
+    }},
+    boss: { dur: 1.1, build: ctx => {
+      sfxNote(ctx, 0,   70, 0.8, 'sawtooth', 0.15, 20);
+      sfxNote(ctx, 0.2, 110, 0.8, 'square', 0.08);
+    }},
+    bossHit: { dur: 0.3, build: ctx => {
+      sfxNote(ctx, 0,    180, 0.2, 'square', 0.1, -40);
+      sfxNote(ctx, 0.06, 220, 0.18, 'triangle', 0.08);
+    }},
+    bossDie: { dur: 0.9, build: ctx => {
+      sfxNote(ctx, 0,   80, 0.6, 'sawtooth', 0.15, -30);
+      sfxNote(ctx, 0,   150, 0.5, 'square', 0.1, 100);
+      sfxNote(ctx, 0.2, 880, 0.5, 'triangle', 0.08);
+    }},
+    achievement: { dur: 0.7, build: ctx => {
+      sfxNote(ctx, 0,    523, 0.1, 'triangle', 0.09);
+      sfxNote(ctx, 0.07, 659, 0.1, 'triangle', 0.09);
+      sfxNote(ctx, 0.14, 880, 0.4, 'triangle', 0.09);
+    }},
+    streak: { dur: 0.5, build: ctx => {
+      sfxNote(ctx, 0,    440, 0.1, 'triangle', 0.08);
+      sfxNote(ctx, 0.08, 554, 0.1, 'triangle', 0.08);
+      sfxNote(ctx, 0.16, 659, 0.2, 'triangle', 0.08);
+    }},
+  };
+
+  // ============================================================
+  // ASPECT CHIME RENDERS
+  // ============================================================
+  const CHIME_RENDERS = {
+    genesis: { dur: 0.4, build: ctx => {
+      sfxNote(ctx, 0,    880,  0.22, 'sine', 0.05);
+      sfxNote(ctx, 0.06, 1320, 0.18, 'sine', 0.04);
+    }},
+    growth: { dur: 0.5, build: ctx => {
+      sfxNote(ctx, 0,    330, 0.18, 'triangle', 0.06);
+      sfxNote(ctx, 0.09, 440, 0.20, 'triangle', 0.06);
+      sfxNote(ctx, 0.18, 550, 0.26, 'triangle', 0.05);
+    }},
+    apex: { dur: 0.5, build: ctx => {
+      sfxNote(ctx, 0,    523, 0.14, 'sawtooth', 0.06);
+      sfxNote(ctx, 0.08, 659, 0.16, 'triangle', 0.06);
+      sfxNote(ctx, 0.16, 784, 0.30, 'sine', 0.07);
+    }},
+    decay: { dur: 0.7, build: ctx => {
+      sfxNote(ctx, 0,    220, 0.35, 'sawtooth', 0.08, -60);
+      sfxNote(ctx, 0.12, 165, 0.50, 'square', 0.05);
+    }},
+    void: { dur: 1.1, build: ctx => {
+      sfxNote(ctx, 0,    110, 0.6, 'sine', 0.08, -40);
+      sfxNote(ctx, 0.20, 55,  0.8, 'sine', 0.05);
+    }},
+  };
+
+  // ============================================================
+  // ANTHEM (full 4-phase + reprise, mirrors synthAnthem)
+  // ============================================================
+  function buildAnthemVoice(ctx, { freq, type = 'sine', start = 0, dur, attack = 0.05, release = 0.25, peak = 0.05, detune = 0, filterFreq = null, filterQ = 0.5 }) {
+    const t1 = start + dur;
+    const susEnd = Math.max(start + attack + 0.01, t1 - release);
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(peak, start + attack);
+    g.gain.setValueAtTime(peak, susEnd);
+    g.gain.linearRampToValueAtTime(0, t1);
+    let tail = g;
+    if (filterFreq) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = filterFreq;
+      f.Q.value = filterQ;
+      g.connect(f);
+      tail = f;
+    }
+    o.connect(g);
+    tail.connect(ctx.destination);
+    o.start(start);
+    o.stop(t1 + 0.05);
+  }
+  function anthemChord(ctx, start, dur, freqs, type, peaks, cutoff, attack, release) {
+    freqs.forEach((f, i) => buildAnthemVoice(ctx, {
+      freq: f, type, start, dur,
+      attack: attack || 0.3,
+      release: release || 0.8,
+      peak: peaks[i] || 0.04,
+      detune: (i % 2 === 0 ? -3 : 3),
+      filterFreq: cutoff,
+    }));
+  }
+  function anthemHat(ctx, start, peak = 0.018, cutoffHz = 6500) {
+    const bufSize = Math.floor(SAMPLE_RATE * 0.07);
+    const buf = ctx.createBuffer(1, bufSize, SAMPLE_RATE);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = cutoffHz;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(peak, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.06);
+    src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+    src.start(start);
+    src.stop(start + 0.08);
+  }
+
+  function buildAnthemPhase(ctx, phaseCount) {
+    const PD = 2.5;
+    if (phaseCount >= 1) {
+      anthemChord(ctx, 0, PD + 0.8, [73.42, 110, 174.61], 'sawtooth', [0.05, 0.04, 0.03], 900, 0.7, 0.9);
+    }
+    if (phaseCount >= 2) {
+      const s = PD;
+      anthemChord(ctx, s, PD + 0.6, [110, 164.81, 261.63], 'triangle', [0.048, 0.04, 0.034], 1600, 0.35, 0.7);
+      const mel = [440, 523.25, 659.25, 880];
+      mel.forEach((f, i) => buildAnthemVoice(ctx, { freq: f, type: 'sine', start: s + 0.3 + i * 0.5, dur: 0.55, attack: 0.04, release: 0.18, peak: 0.048 }));
+    }
+    if (phaseCount >= 3) {
+      const s = PD * 2;
+      anthemChord(ctx, s, PD + 0.6, [87.31, 130.81, 220, 392], 'sawtooth', [0.05, 0.04, 0.033, 0.022], 2200, 0.25, 0.6);
+      const mel = [523.25, 659.25, 783.99, 1046.5];
+      mel.forEach((f, i) => buildAnthemVoice(ctx, { freq: f, type: 'triangle', start: s + 0.3 + i * 0.5, dur: 0.5, attack: 0.03, release: 0.15, peak: 0.042 }));
+      for (let i = 0; i < 10; i++) anthemHat(ctx, s + i * 0.25);
+    }
+    if (phaseCount >= 4) {
+      const s = PD * 3;
+      anthemChord(ctx, s, PD + 1.5, [73.42, 110, 146.83, 369.99, 440], 'sawtooth', [0.06, 0.05, 0.04, 0.04, 0.032], 2600, 0.35, 1.2);
+      buildAnthemVoice(ctx, { freq: 880, type: 'sine', start: s + 0.1, dur: 3.2, attack: 0.01, release: 2.4, peak: 0.045 });
+      buildAnthemVoice(ctx, { freq: 1760, type: 'sine', start: s + 0.1, dur: 3.2, attack: 0.01, release: 2.4, peak: 0.018 });
+    }
+    if (phaseCount >= 5) {
+      const s = PD * 4 + 0.5;
+      anthemChord(ctx, s, 4.5, [73.42, 146.83, 220, 293.66, 440], 'sine', [0.045, 0.04, 0.035, 0.03, 0.025], 3000, 0.8, 2.0);
+      buildAnthemVoice(ctx, { freq: 880, type: 'sine', start: s + 0.2, dur: 4.0, attack: 0.02, release: 3.0, peak: 0.035 });
+      buildAnthemVoice(ctx, { freq: 1318.5, type: 'triangle', start: s + 1.0, dur: 3.0, attack: 0.02, release: 2.5, peak: 0.025 });
+      for (let i = 0; i < 6; i++) anthemHat(ctx, s + 0.3 + i * 0.6, 0.012, 8000);
+    }
+  }
+
+  const ANTHEM_RENDERS = {
+    anthem_dirge:        { dur: 3.5,  build: ctx => buildAnthemPhase(ctx, 1) },
+    anthem_reflection:   { dur: 6.0,  build: ctx => buildAnthemPhase(ctx, 2) },
+    anthem_ascent:       { dur: 8.5,  build: ctx => buildAnthemPhase(ctx, 3) },
+    anthem_apotheosis:   { dur: 12.0, build: ctx => buildAnthemPhase(ctx, 4) },
+    anthem_full_reprise: { dur: 17.0, build: ctx => buildAnthemPhase(ctx, 5) },
+  };
+
+  // ============================================================
+  // TRACK MANIFEST
+  // ============================================================
+  const TRACKS = [
+    // Anthem
+    ...Object.entries(ANTHEM_RENDERS).map(([id, def]) => ({
+      id, group: 'ANTHEM', name: id.replace(/_/g, ' ').toUpperCase(),
+      desc: 'TFS_TILE anthem — synth orchestral', dur: def.dur, build: def.build,
+    })),
+    // Aspect ambient pads (15 seconds each, looped concept)
+    ...Object.entries(AMBIENTS).map(([id, ambient]) => ({
+      id: 'ambient_' + id, group: 'AMBIENT PADS', name: 'AMBIENT — ' + id.toUpperCase(),
+      desc: 'Mythology aspect drone (15s loop sample)',
+      dur: 15.0,
+      build: ctx => buildPad(ctx, ambient, 15.0),
+    })),
+    // Aspect transition chimes
+    ...Object.entries(CHIME_RENDERS).map(([id, def]) => ({
+      id: 'chime_' + id, group: 'ASPECT CHIMES', name: 'CHIME — ' + id.toUpperCase(),
+      desc: 'Aspect transition chime', dur: def.dur, build: def.build,
+    })),
+    // SFX
+    ...Object.entries(SFX_RENDERS).map(([id, def]) => ({
+      id: 'sfx_' + id, group: 'SFX', name: 'SFX — ' + id.toUpperCase(),
+      desc: 'Single-shot game sound', dur: def.dur, build: def.build,
+    })),
+  ];
+
+  // ============================================================
+  // UI
+  // ============================================================
+  const status = document.getElementById('status');
+  const list = document.getElementById('trackList');
+
+  function setStatus(msg) { status.textContent = msg; }
+
+  // Render track rows
+  let currentGroup = '';
+  for (const t of TRACKS) {
+    if (t.group !== currentGroup) {
+      currentGroup = t.group;
+      const h = document.createElement('div');
+      h.className = 'group-title';
+      h.textContent = '── ' + currentGroup + ' ──';
+      list.appendChild(h);
+    }
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.id = 'row-' + t.id;
+    row.innerHTML = `
+      <span class="name">${t.id}.wav</span>
+      <span class="desc">${t.desc} (${t.dur.toFixed(1)}s)</span>
+      <span class="size" id="size-${t.id}"></span>
+      <button data-id="${t.id}">DOWNLOAD</button>
+    `;
+    list.appendChild(row);
+    row.querySelector('button').onclick = async () => {
+      setStatus('Rendering ' + t.id + '.wav...');
+      try {
+        const blob = await renderOffline(t.dur, t.build);
+        downloadBlob(blob, t.id + '.wav');
+        document.getElementById('size-' + t.id).textContent = formatSize(blob.size);
+        row.classList.add('done');
+        setStatus('✓ ' + t.id + '.wav downloaded.');
+      } catch (e) {
+        row.classList.add('error');
+        setStatus('✗ ' + t.id + ' failed: ' + e.message);
+      }
+    };
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + 'B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+    return (bytes / 1024 / 1024).toFixed(2) + 'MB';
+  }
+
+  // RENDER ALL → ZIP
+  document.getElementById('renderAll').onclick = async () => {
+    if (typeof JSZip === 'undefined') {
+      setStatus('JSZip failed to load (CDN blocked?). Use the SEPARATELY button instead.');
+      return;
+    }
+    const zip = new JSZip();
+    let i = 0;
+    for (const t of TRACKS) {
+      i++;
+      setStatus(`Rendering [${i}/${TRACKS.length}] ${t.id}.wav...`);
+      try {
+        const blob = await renderOffline(t.dur, t.build);
+        const buf = await blob.arrayBuffer();
+        zip.file(t.id + '.wav', buf);
+        document.getElementById('size-' + t.id).textContent = formatSize(blob.size);
+        document.getElementById('row-' + t.id).classList.add('done');
+      } catch (e) {
+        document.getElementById('row-' + t.id).classList.add('error');
+        setStatus('✗ ' + t.id + ' failed: ' + e.message);
+      }
+    }
+    setStatus('Compressing zip...');
+    const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+    downloadBlob(zipBlob, 'tfs_tile_soundtrack.zip');
+    setStatus(`✓ All ${TRACKS.length} tracks rendered → tfs_tile_soundtrack.zip (${formatSize(zipBlob.size)})`);
+  };
+
+  // RENDER ALL SEPARATELY
+  document.getElementById('renderAllSeparate').onclick = async () => {
+    let i = 0;
+    for (const t of TRACKS) {
+      i++;
+      setStatus(`Rendering [${i}/${TRACKS.length}] ${t.id}.wav...`);
+      try {
+        const blob = await renderOffline(t.dur, t.build);
+        downloadBlob(blob, t.id + '.wav');
+        document.getElementById('size-' + t.id).textContent = formatSize(blob.size);
+        document.getElementById('row-' + t.id).classList.add('done');
+        // Browsers throttle multiple sequential downloads; small pause helps
+        await new Promise(r => setTimeout(r, 250));
+      } catch (e) {
+        document.getElementById('row-' + t.id).classList.add('error');
+      }
+    }
+    setStatus(`✓ All ${TRACKS.length} tracks downloaded.`);
+  };
+})();
+</script>
+</body>
+</html>

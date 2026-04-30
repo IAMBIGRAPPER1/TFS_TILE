@@ -1,0 +1,20 @@
+# Wrangler local state
+.wrangler/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large WAV files (stored on R2, not in git)
+TFS_TILE.wav
+TFS_ANTHEM.wav
+
+# Exported soundtrack zip (regenerable via export-soundtrack.html)
+tfs_tile_soundtrack.zip
+tfs_tile_soundtrack/
+
+# Claude session data
+.claude/
