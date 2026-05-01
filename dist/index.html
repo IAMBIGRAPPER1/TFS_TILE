@@ -1196,6 +1196,101 @@
 </div>
 
 <script>
+/**
+ * Phase 27 foundation — JSDoc @typedef shapes for the major data structures.
+ * No runtime cost. When Phase 27b lands the module split, these move to a
+ * shared `src/types.js` and modules import them via `/** @typedef {import(...)} */`.
+ *
+ * @typedef {Object} Meta
+ * @property {number} xp                 spendable skill-tree currency
+ * @property {number} bestWave           lifetime best wave reached
+ * @property {number} bestScore          lifetime best single-run score
+ * @property {number} maxCombo           lifetime peak combo
+ * @property {number} bossKills          lifetime boss kills (cumulative)
+ * @property {number} runs               lifetime run count
+ * @property {string} selectedChar       current character id ('tfs', 'swift', etc.)
+ * @property {number} selectedAsc        current ascension level (0-10)
+ * @property {number} maxAscReached      highest ascension ever cleared
+ * @property {Object} achievements       map of achievement id → {at: timestamp}
+ * @property {Object} skills             map of skill id → rank
+ * @property {Object} stats              detailed lifetime stat counters
+ * @property {Array}  history            recent run history (capped)
+ * @property {Object} settings           in-game settings (volume, motion, palette, uiScale, etc.)
+ * @property {Object} streak             daily streak state
+ * @property {Object} daily              today's best wave/score
+ *
+ * @typedef {Object} RunMods
+ * @property {number} speedMul           player movement multiplier
+ * @property {number} scoreMul           score multiplier
+ * @property {number} xpMul              XP gain multiplier
+ * @property {number} dashCd             dash cooldown seconds
+ * @property {number} dashDur            dash duration seconds
+ * @property {number} comboDecay         combo timer seconds
+ * @property {number} startLives         starting life count
+ * @property {number} startInvuln        seconds of wave-start invuln
+ * @property {number} magnet             key-attract radius pixels
+ * @property {number} keyReduction       reduces wave key requirement
+ * @property {number} extraEnemies       added enemies per wave
+ * @property {number} extraDraws         extra cards per draft
+ * @property {number} draftBonus         weekly modifier draft bonus
+ * @property {number} enemySpeedMul      enemy speed multiplier
+ * @property {boolean} echo              ECHO card flag
+ * @property {boolean} shield            GRIT/HEAVY first-hit absorber
+ * @property {boolean} survivor          SURVIVOR +1 life every 5 waves
+ * @property {boolean} paradox           PARADOX legendary card flag
+ * @property {boolean} seerNext          THE SEER one-shot 4-card draft
+ * @property {number}  bossFreq          waves between bosses (default 10)
+ * @property {boolean} noHeals           ascension 8+ blocks mid-run heals
+ * @property {number}  eliteChance       per-enemy chance to spawn as elite
+ *
+ * @typedef {Object} RunStats
+ * @property {number} wave               wave reached at end of run
+ * @property {number} score              final score
+ * @property {number} maxCombo           peak combo this run
+ * @property {number} bossKills          bosses defeated this run
+ * @property {number} ascension          ascension level chosen for this run
+ * @property {number} dashesUsed         total dash invocations this run
+ * @property {number} hitsTaken          life-losing hits taken this run
+ * @property {number} grazes             projectile grazes this run
+ *
+ * @typedef {Object} Card
+ * @property {string} id                 unique identifier
+ * @property {string} rarity             'common'|'rare'|'epic'|'curse'|'legendary'
+ * @property {string} name               display name
+ * @property {string} icon               unicode glyph
+ * @property {string} desc               player-facing description
+ * @property {function(RunMods):void} apply  mutates runMods + side-effects
+ * @property {string} [unlock]           achievement id required to draft (legendary cards)
+ *
+ * @typedef {Object} Character
+ * @property {string} id                 unique identifier
+ * @property {string} name               display name
+ * @property {string} icon               unicode glyph
+ * @property {string} desc               player-facing description
+ * @property {function():boolean} unlock returns true if currently unlocked
+ * @property {string} unlockHint         text shown on locked card
+ * @property {function(RunMods):void} apply  per-run stat mutations
+ *
+ * @typedef {Object} Skill
+ * @property {string} id                 unique identifier
+ * @property {string} name               display name
+ * @property {number} max                max rank
+ * @property {number[]} cost             SP cost per rank (length === max)
+ * @property {string} desc               description
+ *
+ * @typedef {Object} Achievement
+ * @property {string} id                 unique identifier
+ * @property {string} name               display name
+ * @property {string} desc               description shown in achievement screen
+ * @property {number} xp                 XP granted on unlock
+ * @property {function(RunStats, Meta):boolean} check  unlock predicate
+ * @property {string} [unlocks]          legendary card id this achievement unlocks
+ *
+ * @typedef {Object} BossEntry
+ * @property {string} name               display name (e.g. 'THE FIRST HUNGER')
+ * @property {string} lore               codex flavor text
+ * @property {string} pattern            BOSS_PATTERNS key (Phase 19)
+ */
 (() => {
   // =================== CONSTANTS ===================
   const W = 800, H = 600;
@@ -1231,10 +1326,8 @@
     sprite.src = dataUrl || 'TFS_TILE.png';
   }
 
-  const R2_WAV_URL = 'https://pub-54476e1d481b4330bda812bc2ab0931c.r2.dev/TFS_TILE.wav';
-  const winAudio = new Audio(R2_WAV_URL || 'TFS_TILE.wav');
-  winAudio.preload = 'none';
-  winAudio.crossOrigin = 'anonymous';
+  const winAudio = new Audio('TFS_TILE.wav');
+  winAudio.preload = 'auto';
   winAudio.volume = 0.7;
 
   let actx = null;

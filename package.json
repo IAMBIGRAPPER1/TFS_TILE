@@ -1,0 +1,17 @@
+{
+  "name": "tfs-tile",
+  "version": "0.27.0",
+  "private": true,
+  "description": "TFS_TILE — a roguelike tile game. Single-page vanilla JS, Cloudflare Pages backend.",
+  "scripts": {
+    "dev": "echo 'No build step — open index.html in a browser, or wrangler pages dev .' ",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint index.html sw.js manifest.json functions/api/*.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "vitest": "^2.0.0"
+  },
+  "license": "UNLICENSED"
+}
