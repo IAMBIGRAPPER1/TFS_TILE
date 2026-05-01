@@ -38,17 +38,56 @@ function keyFor(mode, date) {
   return 'alltime:top';
 }
 
-// Basic value-range sanity check to deter obvious garbage submissions
+// Phase 22: per-wave plausible-score ceiling. Web's scoring tops out around
+// (key_pickups * 100 * combo16 * scoreMul) + (boss_hits * 500 * combo16) +
+// (wave_clear_bonus * 500 * wave). With maxed cards (scoreMul ~5x) and ascension
+// XP boost, ~500k/wave is a reasonable top of the bell curve. Ascension scales
+// linearly. Anything above this for a given wave/ascension is rejected.
+function maxPlausibleScore(wave, asc) {
+  const PER_WAVE = 500000;
+  const ascBoost = 1 + 0.5 * (asc || 0);  // 1x at asc 0, 6x at asc 10
+  return PER_WAVE * wave * ascBoost;
+}
+
+// Phase 22: bounds + plausibility validation. Used to be a 1e12 ceiling which
+// allowed obvious 1-billion-in-2-waves cheats to sit at the top.
 function validateRun(r) {
   if (!r || typeof r !== 'object') return 'body';
-  if (!Number.isFinite(r.score) || r.score < 0 || r.score > 1e12) return 'score';
+  if (!Number.isFinite(r.score) || r.score < 0 || r.score > 1e10) return 'score';
   if (!Number.isInteger(r.wave) || r.wave < 1 || r.wave > 10000) return 'wave';
   if (!Number.isInteger(r.maxCombo) || r.maxCombo < 1 || r.maxCombo > 16) return 'maxCombo';
   if (r.asc != null && (!Number.isInteger(r.asc) || r.asc < 0 || r.asc > 10)) return 'asc';
   if (r.char && !isString(r.char, 16)) return 'char';
   if (r.seed && !isString(r.seed, 128)) return 'seed';
   if (r.mode !== 'daily' && r.mode !== 'endless') return 'mode';
+  // Phase 22: plausibility — score must be reachable from this wave/ascension combo
+  if (r.score > maxPlausibleScore(r.wave, r.asc)) return 'score-implausible';
   return null;
+}
+
+// Phase 22: simple per-IP rate limit. KV key `ratelimit:<ip>` holds a JSON array
+// of recent submission timestamps (ms). Reject if 5+ submissions in the last 60s.
+async function checkRateLimit(env, ip) {
+  if (!ip) return true;  // can't enforce without IP, fail-open
+  const key = `ratelimit:${ip}`;
+  let stamps = [];
+  try {
+    const raw = await env.LEADERBOARD.get(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) stamps = parsed;
+    }
+  } catch (_) {}
+  const now = Date.now();
+  const cutoff = now - 60_000;
+  stamps = stamps.filter(t => t > cutoff);
+  if (stamps.length >= 5) return false;
+  stamps.push(now);
+  try {
+    // KV expirationTtl=120 keeps the key around just long enough for the next minute window
+    await env.LEADERBOARD.put(key, JSON.stringify(stamps), { expirationTtl: 120 });
+  } catch (_) {}
+  return true;
 }
 
 async function loadEntries(env, key) {
@@ -95,6 +134,12 @@ export async function onRequest(context) {
 
     const err = validateRun(body);
     if (err) return bad('invalid ' + err);
+
+    // Phase 22: per-IP rate limit. CF-Connecting-IP is set by Cloudflare's edge.
+    const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || '';
+    const ipFirst = ip.split(',')[0].trim();
+    const allowed = await checkRateLimit(env, ipFirst);
+    if (!allowed) return json({ error: 'rate-limited (5 submissions per minute)' }, 429);
 
     const entry = {
       name: sanitizeName(body.name),
