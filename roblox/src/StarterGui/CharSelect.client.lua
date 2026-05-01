@@ -78,6 +78,15 @@ local function selectChar(id)
 	-- Hide selection, start game
 	overlay.Visible = false
 	if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_card") end
+	-- Trigger wave 1 start now that the player has chosen
+	_G.TFS_HUD._waveStarted = true
+	_G.TFS_HUD.invuln = true
+	if _G.TFS_WAVE and _G.TFS_WAVE.startWave then
+		_G.TFS_WAVE.startWave(1)
+	end
+	task.delay(1.5, function()
+		if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
+	end)
 end
 
 for _, ch in ipairs(CHARS) do

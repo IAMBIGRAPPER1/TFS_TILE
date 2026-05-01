@@ -347,11 +347,17 @@ Run.RenderStepped:Connect(function(dt)
 	end
 end)
 
--- Init: wait for arena + cube, then start wave 1 with spawn protection
-task.wait(1.5)
-if _G.TFS_HUD then _G.TFS_HUD.invuln = true end
-startWave(1)
-task.delay(1.5, function()
-	if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
+-- Init: don't auto-start. Wait for CharSelect to call _G.TFS_WAVE.startWave(1).
+-- Fallback: if CharSelect never fires (e.g. removed), kick off after 8s.
+task.spawn(function()
+	task.wait(8)
+	if _G.TFS_HUD and not _G.TFS_HUD._waveStarted then
+		_G.TFS_HUD._waveStarted = true
+		_G.TFS_HUD.invuln = true
+		startWave(1)
+		task.delay(1.5, function()
+			if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
+		end)
+	end
 end)
 print("[TFS] Key system ready")

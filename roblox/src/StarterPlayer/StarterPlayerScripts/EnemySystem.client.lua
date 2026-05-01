@@ -280,7 +280,7 @@ _G.TFS_ENEMIES = {
 	enemies = enemies,
 }
 
--- Spawn initial wave
+-- Initial enemy spawn deferred — KeySystem.startWave invokes _G.TFS_ENEMIES.spawnWave
+-- after CharSelect picks a character (prevents auto-death while player is choosing).
 task.wait(1)
-spawnWave(3, 1)
 print("[TFS] Enemy system ready")
