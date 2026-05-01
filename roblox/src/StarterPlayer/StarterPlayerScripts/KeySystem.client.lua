@@ -11,6 +11,7 @@ local comboTimer = 0
 local COMBO_DECAY = 4.0
 local score = 0
 local playerCube = nil
+local runGen = 0
 
 local function spawnKey(x, z)
 	local p = Instance.new("Part")
@@ -137,6 +138,17 @@ local function destroyBoss()
 end
 
 local function startWave(w)
+	runGen = runGen + 1
+	if w == 1 then
+		score = 0
+		combo = 1
+		comboTimer = 0
+		bossCount = 0
+		if _G.TFS_HUD then
+			_G.TFS_HUD.score = 0
+			_G.TFS_HUD.combo = 1
+		end
+	end
 	wave = w
 	local isBoss = (w % 10 == 0) and w > 0
 	local enemyCount = math.min(14, 2 + math.floor(w * 0.6))
@@ -230,11 +242,15 @@ Run.RenderStepped:Connect(function(dt)
 						_G.TFS_HUD.score = score
 						_G.TFS_HUD.lives = math.min((_G.TFS_HUD.lives or 3) + 1, 5)
 					end
+					local thisGen = runGen
+					local nextWave = wave + 1
 					task.delay(1.2, function()
+						if thisGen ~= runGen then return end
 						if _G.TFS_DRAFT then _G.TFS_DRAFT.show() end
 						task.spawn(function()
 							while _G.TFS_HUD and _G.TFS_HUD.drafting do task.wait(0.1) end
-							startWave(wave + 1)
+							if thisGen ~= runGen then return end
+							startWave(nextWave)
 						end)
 					end)
 				end
@@ -314,11 +330,15 @@ Run.RenderStepped:Connect(function(dt)
 					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_wave") end
 					score = score + 500 * wave
 					if _G.TFS_HUD then _G.TFS_HUD.score = score end
+					local thisGen = runGen
+					local nextWave = wave + 1
 					task.delay(0.8, function()
+						if thisGen ~= runGen then return end
 						if _G.TFS_DRAFT then _G.TFS_DRAFT.show() end
 						task.spawn(function()
 							while _G.TFS_HUD and _G.TFS_HUD.drafting do task.wait(0.1) end
-							startWave(wave + 1)
+							if thisGen ~= runGen then return end
+							startWave(nextWave)
 						end)
 					end)
 				end
