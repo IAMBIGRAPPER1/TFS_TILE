@@ -1018,6 +1018,26 @@
     <div class="settings-hint" id="gamepadStatus">GAMEPAD: NOT CONNECTED</div>
     <div class="settings-hint">GAMEPAD BINDINGS — LEFT STICK / D-PAD: MOVE &nbsp; A/B/RB/RT: DASH &nbsp; START: PAUSE</div>
 
+    <!-- Phase 24: Cloud Save + Export/Import -->
+    <div class="settings-row" style="flex-wrap:wrap; gap:6px;">
+      <label>CLOUD SAVE</label>
+      <div class="opts" id="setCloud" style="gap:6px; flex-wrap:wrap;">
+        <input id="cloudName" placeholder="NAME" maxlength="20" style="padding:6px 10px; background:#1a1a2e; border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; width:100px;" aria-label="Cloud save name" />
+        <input id="cloudPin" placeholder="PIN" type="password" maxlength="12" style="padding:6px 10px; background:#1a1a2e; border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; width:80px;" aria-label="Cloud save PIN" />
+        <button id="cloudUploadBtn" aria-label="Upload save to cloud">UPLOAD</button>
+        <button id="cloudDownloadBtn" aria-label="Download save from cloud">DOWNLOAD</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <label>SAVE FILE</label>
+      <div class="opts" id="setExport">
+        <button id="exportSaveBtn" aria-label="Export save as JSON file">EXPORT</button>
+        <input id="importSaveFile" type="file" accept=".json" style="display:none" aria-hidden="true" />
+        <button id="importSaveBtn" aria-label="Import save from JSON file">IMPORT</button>
+      </div>
+    </div>
+    <div class="settings-hint">CLOUD: SAME NAME+PIN ON ANOTHER DEVICE TO SYNC. SAVE FILE: 100% LOCAL.</div>
+
     <button id="settingsCloseBtn" class="secondary small" style="margin-top:14px;">BACK</button>
   </div>
 
@@ -3081,6 +3101,70 @@
   document.getElementById('codexBtn').onclick = () => { hideAll(); renderCodex(); el.codexScreen.classList.remove('hidden'); };
   document.getElementById('codexCloseBtn').onclick = () => { hideAll(); renderMetaHud(); el.title.classList.remove('hidden'); };
   document.getElementById('settingsBtn').onclick = () => { hideAll(); renderSettings(); el.settingsScreen.classList.remove('hidden'); };
+  // Phase 24: Cloud Save + Export/Import handlers
+  function exportSaveFile() {
+    try {
+      const json = JSON.stringify(meta, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `tfs_tile_save_${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showBanner('SAVE EXPORTED', '#7ae6ff');
+    } catch (e) { showBanner('EXPORT FAILED', '#ff6b6b'); }
+  }
+  function importSaveFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (typeof imported !== 'object' || !imported) throw new Error('not object');
+        Object.assign(meta, imported);
+        saveMeta();
+        renderMetaHud();
+        showBanner('SAVE IMPORTED', '#b6ff6b');
+      } catch (err) { showBanner('IMPORT FAILED: BAD JSON', '#ff6b6b'); }
+    };
+    reader.readAsText(file);
+  }
+  async function cloudUpload() {
+    const name = document.getElementById('cloudName').value.trim();
+    const pin = document.getElementById('cloudPin').value;
+    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#ff6b6b');
+    try {
+      const r = await fetch('/api/cloud-save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, pin, meta, version: 5 }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'upload failed');
+      if (data.mergedMeta) { Object.assign(meta, data.mergedMeta); saveMeta(); renderMetaHud(); }
+      showBanner('CLOUD SAVE UPLOADED', '#7ae6ff');
+    } catch (err) { showBanner('UPLOAD: ' + err.message, '#ff6b6b'); }
+  }
+  async function cloudDownload() {
+    const name = document.getElementById('cloudName').value.trim();
+    const pin = document.getElementById('cloudPin').value;
+    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#ff6b6b');
+    try {
+      const r = await fetch('/api/cloud-save?name=' + encodeURIComponent(name) + '&pin=' + encodeURIComponent(pin));
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'download failed');
+      Object.assign(meta, data.meta);
+      saveMeta(); renderMetaHud();
+      showBanner('CLOUD SAVE LOADED', '#b6ff6b');
+    } catch (err) { showBanner('DOWNLOAD: ' + err.message, '#ff6b6b'); }
+  }
+  document.getElementById('exportSaveBtn').onclick = exportSaveFile;
+  document.getElementById('importSaveBtn').onclick = () => document.getElementById('importSaveFile').click();
+  document.getElementById('importSaveFile').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (f) importSaveFile(f);
+    e.target.value = '';
+  };
+  document.getElementById('cloudUploadBtn').onclick = cloudUpload;
+  document.getElementById('cloudDownloadBtn').onclick = cloudDownload;
+
   document.getElementById('settingsCloseBtn').onclick = () => { hideAll(); renderMetaHud(); el.title.classList.remove('hidden'); };
   el.codexTabWhispers.onclick = () => { currentCodexTab = 'whispers'; renderCodex(); };
   el.codexTabBosses.onclick = () => { currentCodexTab = 'bosses'; renderCodex(); };
