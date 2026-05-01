@@ -1051,6 +1051,7 @@
     <div class="codex-tabs">
       <div class="codex-tab active" data-codex="whispers" id="codexTabWhispers">WHISPERS</div>
       <div class="codex-tab" data-codex="bosses" id="codexTabBosses">BOSSES</div>
+      <div class="codex-tab" data-codex="cards" id="codexTabCards">CARDS</div>
     </div>
     <div class="codex-status" id="codexStatus"></div>
     <div class="codex-list" id="codexList"></div>
@@ -1326,10 +1327,8 @@
     sprite.src = dataUrl || 'TFS_TILE.png';
   }
 
-  const R2_WAV_URL = 'https://pub-54476e1d481b4330bda812bc2ab0931c.r2.dev/TFS_TILE.wav';
-  const winAudio = new Audio(R2_WAV_URL || 'TFS_TILE.wav');
-  winAudio.preload = 'none';
-  winAudio.crossOrigin = 'anonymous';
+  const winAudio = new Audio('TFS_TILE.wav');
+  winAudio.preload = 'auto';
   winAudio.volume = 0.7;
 
   let actx = null;
@@ -1945,6 +1944,49 @@
       enemies: 3, keys: 0, speedMul: 1.2,
       walls: [],
     },
+    // ============ CHAPTER II — THE FIRST (Phase 28) ============
+    { // Wave 11 — AFTER
+      title: 'AFTER',
+      narrative: 'You expected silence.\nThe walls remember being walls.\nThe walls are remembering you.',
+      enemies: 4, keys: 5, speedMul: 1.0,
+      walls: [
+        { x: 200, y: 280, w: 400, h: 30 },
+      ],
+    },
+    { // Wave 12 — RECURSION
+      title: 'RECURSION',
+      narrative: 'A loop closed somewhere.\nYou were the closing.',
+      enemies: 6, keys: 6, speedMul: 1.15,
+      walls: [
+        { x: 150, y: 150, w: 30, h: 300 },
+        { x: 620, y: 150, w: 30, h: 300 },
+        { x: 360, y: 240, w: 80, h: 30 },
+        { x: 360, y: 330, w: 80, h: 30 },
+      ],
+    },
+    { // Wave 13 — THE WITNESS
+      title: 'THE WITNESS',
+      narrative: 'Something stayed behind.\nIt was watching the watcher.',
+      boss: true, bossHp: 4, bossSpeed: 110,
+      enemies: 3, keys: 0, speedMul: 1.0,
+      walls: [],
+    },
+    { // Wave 14 — INVERSION
+      title: 'INVERSION',
+      narrative: 'You were placed here, then.\nNow you are placing.',
+      enemies: 8, keys: 7, speedMul: 1.3, flicker: true,
+      walls: [
+        { x: 280, y: 100, w: 30, h: 180 },
+        { x: 490, y: 320, w: 30, h: 180 },
+      ],
+    },
+    { // Wave 15 — THE FIRST (Chapter II final boss)
+      title: 'THE FIRST',
+      narrative: 'Before THE LAST, there was THE FIRST.\nIt remembers placing you.\nIt does not regret.',
+      boss: true, bossHp: 8, bossSpeed: 140, finalBoss: true,
+      enemies: 4, keys: 0, speedMul: 1.3,
+      walls: [],
+    },
   ];
 
   const STORY_ENDINGS = {
@@ -2306,6 +2348,18 @@
     { id: 'anthem',   name: 'ANTHEMBOUND',   desc: 'Unlock the full TFS_TILE anthem.', xp: 2000, check: (r,m) => m.bestWave >= 40, unlocks: 'cardAnthem' },
     { id: 'singularity', name: 'SINGULARITY', desc: 'Score 1,000,000 in one run. The math breaks down here.', xp: 3000,
       check: (r,m) => (r && r.score >= 1000000) || m.bestScore >= 1000000, unlocks: 'cardEventHorizon' },
+    // Phase 28: Codex completionist achievement. Requires all whispers seen, all
+    // bosses slain, and all cards discovered (counts achievement-locked legendaries
+    // only if their gating achievement has fired, i.e. cardsSeen[id] is set).
+    { id: 'codexFull', name: 'COMPLETIONIST', desc: 'Discover every entry in the Codex.', xp: 1500,
+      check: (r,m) => {
+        if (!m.whispersSeen || !m.bossesSlain || !m.cardsSeen) return false;
+        const allWhispers = ASPECTS.concat([BOSS_ASPECT]).reduce((n, a) => n + (a.whispers ? a.whispers.length : 0), 0);
+        if (Object.keys(m.whispersSeen).length < allWhispers) return false;
+        if (Object.keys(m.bossesSlain).length < BOSS_NAMES.length) return false;
+        if (Object.keys(m.cardsSeen).length < CARDS.length) return false;
+        return true;
+      } },
   ];
   function achUnlocked(id) { return !!meta.achievements[id]; }
   function countAchievements() { return Object.keys(meta.achievements).length; }
@@ -2503,6 +2557,7 @@
     codexStatus: document.getElementById('codexStatus'),
     codexTabWhispers: document.getElementById('codexTabWhispers'),
     codexTabBosses: document.getElementById('codexTabBosses'),
+    codexTabCards: document.getElementById('codexTabCards'),
     settingsScreen: document.getElementById('settingsScreen'),
     gamepadStatus: document.getElementById('gamepadStatus'),
     creatorScreen: document.getElementById('creatorScreen'),
@@ -2774,6 +2829,7 @@
   function renderCodex() {
     el.codexTabWhispers.classList.toggle('active', currentCodexTab === 'whispers');
     el.codexTabBosses.classList.toggle('active', currentCodexTab === 'bosses');
+    el.codexTabCards.classList.toggle('active', currentCodexTab === 'cards');
     el.codexList.innerHTML = '';
     if (currentCodexTab === 'whispers') {
       const total = totalWhispers();
@@ -2797,7 +2853,7 @@
           el.codexList.appendChild(row);
         });
       }
-    } else {
+    } else if (currentCodexTab === 'bosses') {
       // Bosses
       const total = BOSS_NAMES.length;
       const found = bossesSlainCount();
@@ -2811,6 +2867,34 @@
           ? `<div class="c-name">RANK ${rank} — ${b.name}</div><div class="c-lore">${b.lore}</div>`
           : `<div class="c-name">RANK ${rank} — <span class="c-mask">? ? ?</span></div><div class="c-lore c-mask">— — — — — — —</div>`;
         el.codexList.appendChild(row);
+      });
+    } else {
+      // Phase 28: Cards tab — discover-on-pick. meta.cardsSeen[id] = timestamp.
+      meta.cardsSeen = meta.cardsSeen || {};
+      const total = CARDS.length;
+      const found = Object.keys(meta.cardsSeen).length;
+      el.codexStatus.innerHTML = `<span style="color:#7ae6ff;">${found}</span> / ${total} CARDS DISCOVERED`;
+      // Group by rarity for readability
+      const byRarity = {};
+      CARDS.forEach(c => { (byRarity[c.rarity] = byRarity[c.rarity] || []).push(c); });
+      ['common', 'rare', 'epic', 'curse', 'legendary'].forEach(rarity => {
+        if (!byRarity[rarity]) return;
+        const section = document.createElement('div');
+        section.className = 'codex-section';
+        section.textContent = rarity.toUpperCase();
+        el.codexList.appendChild(section);
+        byRarity[rarity].forEach(c => {
+          const seen = !!meta.cardsSeen[c.id];
+          const lockedByAch = c.unlock && !achUnlocked(c.unlock);
+          const row = document.createElement('div');
+          row.className = 'codex-entry boss' + (seen ? ' found' : '');
+          row.innerHTML = seen
+            ? `<div class="c-name">${c.icon || '◇'} ${c.name}</div><div class="c-lore">${c.desc}</div>`
+            : (lockedByAch
+                ? `<div class="c-name"><span class="c-mask">? ? ?</span></div><div class="c-lore c-mask">UNLOCK: ${c.unlock || '???'}</div>`
+                : `<div class="c-name"><span class="c-mask">? ? ?</span></div><div class="c-lore c-mask">— — — — — — —</div>`);
+          el.codexList.appendChild(row);
+        });
       });
     }
   }
@@ -3267,6 +3351,7 @@
   document.getElementById('settingsCloseBtn').onclick = () => { hideAll(); renderMetaHud(); el.title.classList.remove('hidden'); };
   el.codexTabWhispers.onclick = () => { currentCodexTab = 'whispers'; renderCodex(); };
   el.codexTabBosses.onclick = () => { currentCodexTab = 'bosses'; renderCodex(); };
+  el.codexTabCards.onclick = () => { currentCodexTab = 'cards'; renderCodex(); };
   document.getElementById('lbBtn').onclick = () => {
     hideAll();
     el.lbScreen.classList.remove('hidden');
@@ -4190,6 +4275,9 @@
           try { card.apply(runMods); } catch(e) {}
           cardsPickedThisRun.push(card);
           meta.cardPicks[card.id] = (meta.cardPicks[card.id] || 0) + 1;
+          // Phase 28: discover-on-pick for Codex CARDS tab
+          meta.cardsSeen = meta.cardsSeen || {};
+          if (!meta.cardsSeen[card.id]) meta.cardsSeen[card.id] = Date.now();
         }
       }
       lives = runMods.startLives;
@@ -4374,6 +4462,9 @@
         card.apply(runMods);
         cardsPickedThisRun.push(card);
         meta.cardPicks[card.id] = (meta.cardPicks[card.id] || 0) + 1;
+        // Phase 28: discover-on-pick for Codex CARDS tab
+        meta.cardsSeen = meta.cardsSeen || {};
+        if (!meta.cardsSeen[card.id]) meta.cardsSeen[card.id] = Date.now();
         SFX.card();
         vibrate(30);
         showBanner('+ ' + card.name, card.rarity === 'curse' ? '#ff6bd4' : card.rarity === 'epic' ? '#ffd86b' : card.rarity === 'legendary' ? '#ff6b6b' : '#7ae6ff');
