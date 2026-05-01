@@ -29,18 +29,18 @@ local function makeEnemy(etype, x, z)
 	p.Position = Vector3.new(x, CUBE_Y, z)
 	p.Parent = workspace
 
-	-- Eyes
+	-- Eyes (Wave 14: bigger + light-emitting so faces read at top-down camera)
 	local eye1 = Instance.new("Part")
-	eye1.Size = Vector3.new(0.4, 0.4, 0.1)
+	eye1.Size = Vector3.new(0.7, 0.7, 0.15)
 	eye1.Color = Color3.fromRGB(255,255,255)
 	eye1.Material = Enum.Material.Neon
 	eye1.Anchored = true
 	eye1.CanCollide = false
-	eye1.Position = p.Position + Vector3.new(-0.5, 0.3, -1.4)
+	eye1.Position = p.Position + Vector3.new(-0.6, 0.5, -1.4)
 	eye1.Parent = workspace
 
 	local eye2 = eye1:Clone()
-	eye2.Position = p.Position + Vector3.new(0.5, 0.3, -1.4)
+	eye2.Position = p.Position + Vector3.new(0.6, 0.5, -1.4)
 	eye2.Parent = workspace
 
 	local dx, dz = 0, 0
@@ -209,8 +209,9 @@ Run.RenderStepped:Connect(function(dt)
 
 		-- Apply position
 		e.part.Position = Vector3.new(e.x, CUBE_Y, e.z)
-		e.eye1.Position = Vector3.new(e.x - 0.5, CUBE_Y + 0.3, e.z - 1.4)
-		e.eye2.Position = Vector3.new(e.x + 0.5, CUBE_Y + 0.3, e.z - 1.4)
+		-- Wave 14: eyes track the bigger position offset
+		e.eye1.Position = Vector3.new(e.x - 0.6, CUBE_Y + 0.5, e.z - 1.4)
+		e.eye2.Position = Vector3.new(e.x + 0.6, CUBE_Y + 0.5, e.z - 1.4)
 
 		-- Collision with player (distance check)
 		local dist = math.sqrt((pp.X - e.x)^2 + (pp.Z - e.z)^2)

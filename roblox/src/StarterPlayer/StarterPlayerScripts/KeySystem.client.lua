@@ -19,7 +19,8 @@ local keysTotal = 0  -- Wave 11: total keys this run for EVENT HORIZON compoundi
 local function spawnKey(x, z)
 	local p = Instance.new("Part")
 	p.Name = "TFS_Key"
-	p.Size = Vector3.new(1.8, 1.8, 1.8)
+	-- Wave 14: bigger + brighter to match web's gold-tile presence
+	p.Size = Vector3.new(2.6, 2.6, 2.6)
 	p.Color = Color3.fromRGB(255, 216, 107)
 	p.Material = Enum.Material.Neon
 	p.Transparency = 0.05
@@ -31,8 +32,8 @@ local function spawnKey(x, z)
 
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 216, 107)
-	light.Range = 10
-	light.Brightness = 0.8
+	light.Range = 14
+	light.Brightness = 1.6
 	light.Parent = p
 
 	table.insert(keys, { part = p, x = x, z = z, pulse = math.random() * 6, taken = false })
