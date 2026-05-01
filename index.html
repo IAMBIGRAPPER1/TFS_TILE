@@ -705,6 +705,15 @@
   #dashBtn:active, #dashBtn.pressed { transform: scale(0.92); background: rgba(182, 255, 107, 0.4); }
   body.touch #joy, body.touch #dashBtn { display: flex; }
   body.touch #dashBar, body.touch #dashLabel { display: none; }
+  /* Phase 20: pointer events + touch-action prevents scroll/zoom on the controls.
+     Opacity transitions allow an auto-fade (set inline by tickTouchFade()). */
+  #joy, #dashBtn { touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.4s ease; }
+  /* Phase 20: portrait-orientation tweak — slightly larger controls, lifted up so they
+     don't sit on the home-indicator strip on iOS. */
+  @media (orientation: portrait) and (max-width: 700px) {
+    #joy     { width: 150px; height: 150px; bottom: 130px; left: 20px; }
+    #dashBtn { width: 130px; height: 130px; bottom: 130px; right: 20px; }
+  }
 
   /* Tutorial */
   .tut-arrow {
@@ -2877,62 +2886,77 @@
     if (k === 'p') pauseKeyHeld = false;
   });
 
-  // Virtual joystick
+  // Phase 20: unified PointerEvents (touch + mouse + pen). Pointer capture keeps the
+  // joystick tracking even when the finger drifts outside the visible circle. A small
+  // inner deadzone (10px) prevents center jitter from registering as movement.
   const joy = { active: false, dx: 0, dy: 0, id: null };
   const joyRadius = 50;
+  const JOY_DEADZONE = 10;
+  let lastTouchActivity = performance.now();
   function joyStart(e) {
     e.preventDefault();
-    const t = e.changedTouches ? e.changedTouches[0] : e;
-    joy.id = t.identifier != null ? t.identifier : 'mouse';
+    joy.id = e.pointerId;
     joy.active = true;
-    joyMove(e);
+    try { el.joy.setPointerCapture(e.pointerId); } catch (_) {}
+    joyMoveFromEvent(e);
+    lastTouchActivity = performance.now();
     ensureAudio();
     if (actx && actx.state === 'suspended') actx.resume();
   }
-  function joyMove(e) {
-    if (!joy.active) return;
-    let t = null;
-    if (e.changedTouches) {
-      for (const tc of e.changedTouches) if (tc.identifier === joy.id) { t = tc; break; }
-    } else t = e;
-    if (!t) return;
+  function joyMoveFromEvent(e) {
+    if (!joy.active || e.pointerId !== joy.id) return;
     const rect = el.joy.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    let dx = t.clientX - cx, dy = t.clientY - cy;
+    let dx = e.clientX - cx, dy = e.clientY - cy;
     const d = Math.hypot(dx, dy);
+    if (d < JOY_DEADZONE) {
+      joy.dx = 0; joy.dy = 0;
+      el.joyStick.style.transform = 'translate(-50%, -50%)';
+      lastTouchActivity = performance.now();
+      return;
+    }
     if (d > joyRadius) { dx = dx / d * joyRadius; dy = dy / d * joyRadius; }
     joy.dx = dx / joyRadius; joy.dy = dy / joyRadius;
     el.joyStick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    lastTouchActivity = performance.now();
   }
   function joyEnd(e) {
-    if (e.changedTouches) {
-      let match = false;
-      for (const t of e.changedTouches) if (t.identifier === joy.id) { match = true; break; }
-      if (!match) return;
-    }
+    if (e.pointerId !== joy.id) return;
     joy.active = false;
     joy.dx = 0; joy.dy = 0;
     joy.id = null;
     el.joyStick.style.transform = 'translate(-50%, -50%)';
   }
-  el.joy.addEventListener('touchstart', joyStart, { passive: false });
-  el.joy.addEventListener('touchmove', joyMove, { passive: false });
-  el.joy.addEventListener('touchend', joyEnd);
-  el.joy.addEventListener('touchcancel', joyEnd);
+  el.joy.addEventListener('pointerdown', joyStart);
+  el.joy.addEventListener('pointermove', joyMoveFromEvent);
+  el.joy.addEventListener('pointerup', joyEnd);
+  el.joy.addEventListener('pointercancel', joyEnd);
 
-  // Dash button
+  // Dash button — same PointerEvents pattern.
   let dashRequested = false;
   function dashPress(e) {
     e.preventDefault();
     dashRequested = true;
     el.dashBtn.classList.add('pressed');
+    try { el.dashBtn.setPointerCapture(e.pointerId); } catch (_) {}
+    lastTouchActivity = performance.now();
     ensureAudio();
     if (actx && actx.state === 'suspended') actx.resume();
   }
   function dashRelease() { el.dashBtn.classList.remove('pressed'); }
-  el.dashBtn.addEventListener('touchstart', dashPress, { passive: false });
-  el.dashBtn.addEventListener('touchend', dashRelease);
-  el.dashBtn.addEventListener('touchcancel', dashRelease);
+  el.dashBtn.addEventListener('pointerdown', dashPress);
+  el.dashBtn.addEventListener('pointerup', dashRelease);
+  el.dashBtn.addEventListener('pointercancel', dashRelease);
+
+  // Phase 20: auto-fade on-screen controls to 0.4 opacity after 5s of no touch activity
+  // so they get out of the way of HUD/replay viewing. Re-fades to 1.0 on next interaction.
+  setInterval(() => {
+    if (!isTouch) return;
+    const idle = (performance.now() - lastTouchActivity) > 5000;
+    const op = idle ? '0.4' : '1';
+    if (el.joy) el.joy.style.opacity = op;
+    if (el.dashBtn) el.dashBtn.style.opacity = op;
+  }, 250);
 
   // =================== RESPONSIVE SCALING ===================
   function fit() {
