@@ -1556,22 +1556,134 @@
 
   // =================== CODEX / NAMED BOSSES ===================
   const BOSS_NAMES = [
-    { name: 'THE FIRST HUNGER',    lore: 'It remembers being smaller. It does not forgive.' },
-    { name: 'SILENT MASS',         lore: 'The second to fall. The second to remember.' },
-    { name: 'VOID PILGRIM',        lore: 'Walked here from where there is nothing.' },
-    { name: 'APEX MIRROR',         lore: 'You saw yourself in its mouth.' },
-    { name: 'THE UNNAMED',         lore: 'No record remains. No survivor claims it.' },
-    { name: 'ECHO SOVEREIGN',      lore: 'Ruled what was never ruled.' },
-    { name: 'DECAY WARDEN',        lore: 'Kept the rot tidy, until you arrived.' },
-    { name: 'GENESIS REVENANT',    lore: 'A beginning that refused to end.' },
-    { name: 'SEVENTH SHAPE',       lore: 'Became all the others. Then became itself.' },
-    { name: 'THE LAST',            lore: 'There is only ever one of these.' },
+    { name: 'THE FIRST HUNGER',    lore: 'It remembers being smaller. It does not forgive.', pattern: 'lunge' },
+    { name: 'SILENT MASS',         lore: 'The second to fall. The second to remember.',      pattern: 'summon_fast' },
+    { name: 'VOID PILGRIM',        lore: 'Walked here from where there is nothing.',         pattern: 'trail' },
+    { name: 'APEX MIRROR',         lore: 'You saw yourself in its mouth.',                   pattern: 'mirror' },
+    { name: 'THE UNNAMED',         lore: 'No record remains. No survivor claims it.',        pattern: 'phase' },
+    { name: 'ECHO SOVEREIGN',      lore: 'Ruled what was never ruled.',                      pattern: 'echo' },
+    { name: 'DECAY WARDEN',        lore: 'Kept the rot tidy, until you arrived.',            pattern: 'trail' },
+    { name: 'GENESIS REVENANT',    lore: 'A beginning that refused to end.',                 pattern: 'phase' },
+    { name: 'SEVENTH SHAPE',       lore: 'Became all the others. Then became itself.',       pattern: 'rotate' },
+    { name: 'THE LAST',            lore: 'There is only ever one of these.',                 pattern: 'lunge' },
   ];
   function bossAt(rank) {
     if (rank < 1) rank = 1;
     const idx = Math.min(rank - 1, BOSS_NAMES.length - 1);
     return BOSS_NAMES[idx];
   }
+
+  // =================== Phase 19: BOSS PATTERNS ===================
+  // Per-boss unique attack patterns. Layered ON TOP of the baseline summon-every-6s
+  // in the boss tick (~line 4452). All patterns reuse existing primitives — no new
+  // physics, just reads `player`/`enemies`/`projectiles`/`wave`/`rng`/`W`/`H`.
+  const BOSS_PATTERNS = {
+    // LUNGE: 4s cycle. 0.8s telegraph (red ring), then 0.6s sprint at the player's last
+    // position at 480 px/s. Used by THE FIRST HUNGER, THE LAST.
+    lunge: function(b, dt) {
+      b.lungeT = (b.lungeT == null ? 4 : b.lungeT) - dt;
+      if (b.lungeT <= 0) {
+        b.lungeT = 4;
+        b.lungePhase = 'tele';
+        b.lungePhaseT = 0.8;
+        b.lungeTx = player.x + player.w/2;
+        b.lungeTy = player.y + player.h/2;
+      }
+      if (b.lungePhase === 'tele') {
+        b.lungePhaseT -= dt;
+        if (b.lungePhaseT <= 0) {
+          b.lungePhase = 'go';
+          b.lungePhaseT = 0.6;
+          const dx = b.lungeTx - (b.x + b.w/2);
+          const dy = b.lungeTy - (b.y + b.h/2);
+          const m = Math.hypot(dx, dy) || 1;
+          b.vx = dx/m * 480;
+          b.vy = dy/m * 480;
+        }
+      } else if (b.lungePhase === 'go') {
+        b.lungePhaseT -= dt;
+        if (b.lungePhaseT <= 0) b.lungePhase = null;
+      }
+    },
+    // TRAIL: every 0.6s drop a stationary projectile at boss position, 4s lifetime.
+    // Used by VOID PILGRIM, DECAY WARDEN.
+    trail: function(b, dt) {
+      b.trailT = (b.trailT == null ? 0.6 : b.trailT) - dt;
+      if (b.trailT <= 0) {
+        b.trailT = 0.6;
+        projectiles.push({
+          x: b.x + b.w/2 - 8, y: b.y + b.h/2 - 8, w: 16, h: 16,
+          vx: 0, vy: 0, life: 4, dead: false,
+        });
+      }
+    },
+    // MIRROR: boss tracks the reflection of player across arena center. Hard override
+    // of the baseline homing velocity. Used by APEX MIRROR.
+    mirror: function(b, dt) {
+      const tx = W/2 - (player.x + player.w/2 - W/2) - b.w/2;
+      const ty = H/2 - (player.y + player.h/2 - H/2) - b.h/2;
+      b.vx = (tx - b.x) * 5;
+      b.vy = (ty - b.y) * 5;
+    },
+    // PHASE: every 5s, fade boss to 30% opacity + invulnerable to dash for 1.8s.
+    // Body collision still hurts player. Used by THE UNNAMED, GENESIS REVENANT.
+    phase: function(b, dt) {
+      b.phaseT = (b.phaseT == null ? 5 : b.phaseT) - dt;
+      if (b.phaseT <= 0) {
+        b.phaseT = 5;
+        b.phaseInvuln = 1.8;
+      }
+      if (b.phaseInvuln && b.phaseInvuln > 0) b.phaseInvuln -= dt;
+    },
+    // ECHO: every 5s, spawn a ring of 8 stationary projectiles around boss, 3s lifetime.
+    // Used by ECHO SOVEREIGN.
+    echo: function(b, dt) {
+      b.echoT = (b.echoT == null ? 5 : b.echoT) - dt;
+      if (b.echoT <= 0) {
+        b.echoT = 5;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r = b.w * 0.8;
+          projectiles.push({
+            x: b.x + b.w/2 + Math.cos(a)*r - 8,
+            y: b.y + b.h/2 + Math.sin(a)*r - 8,
+            w: 16, h: 16, vx: 0, vy: 0, life: 3, dead: false,
+          });
+        }
+      }
+    },
+    // SUMMON_FAST: extra summon cycle every 3s — smaller, faster bouncers (in addition
+    // to the baseline 6s summon). Used by SILENT MASS.
+    summon_fast: function(b, dt) {
+      b.fastSpawnT = (b.fastSpawnT == null ? 3 : b.fastSpawnT) - dt;
+      if (b.fastSpawnT <= 0) {
+        b.fastSpawnT = 3;
+        const count = 1 + Math.floor(wave / 20);
+        for (let i = 0; i < count; i++) {
+          const ang = rng() * Math.PI * 2;
+          enemies.push({
+            x: b.x + b.w/2 - 10, y: b.y + b.h/2 - 10, w: 20, h: 20,
+            vx: Math.cos(ang)*200, vy: Math.sin(ang)*200, kind: 'bounce',
+          });
+        }
+      }
+    },
+    // ROTATE: cycles through {lunge, trail, phase, summon_fast} every 4s. Used by
+    // SEVENTH SHAPE. State of stale patterns is reset so each cycle kicks in fresh.
+    rotate: function(b, dt) {
+      b.rotT = (b.rotT == null ? 0 : b.rotT) - dt;
+      if (b.rotT <= 0) {
+        b.rotT = 4;
+        const others = ['lunge', 'trail', 'phase', 'summon_fast'];
+        b.rotIdx = ((b.rotIdx == null ? -1 : b.rotIdx) + 1) % others.length;
+        b.rotCurrent = others[b.rotIdx];
+        b.lungeT = b.trailT = b.phaseT = b.fastSpawnT = null;
+        b.lungePhase = null;
+      }
+      const inner = b.rotCurrent && BOSS_PATTERNS[b.rotCurrent];
+      if (inner) inner(b, dt);
+    },
+  };
 
   // =================== STORY MODE (Phase 18) ===================
   // 10-wave scripted arc. Each entry overrides wall layout, enemy config, key count,
@@ -3289,8 +3401,8 @@
         boss.maxHp = boss.hp;
         boss.rank = ++bossCount;
         boss.meta = sw.finalBoss
-          ? { name: 'THE LAST', lore: 'There is only ever one of these.' }
-          : { name: 'THE WATCHER', lore: 'The ninth observer did not look away.' };
+          ? { name: 'THE LAST', lore: 'There is only ever one of these.', pattern: 'lunge' }
+          : { name: 'THE WATCHER', lore: 'The ninth observer did not look away.', pattern: 'phase' };
         waveKeysNeeded = 0;
         waveKeysCollected = 0;
         isBossWave = true;
@@ -4424,7 +4536,9 @@
         }
       }
 
-      if (dashActive > 0 && rectsOverlap(player, boss) && !boss.hitThisDash) {
+      // Phase 19: PHASE pattern bosses (THE UNNAMED, GENESIS REVENANT) are immune to
+      // dash damage during their phaseInvuln window. Body collision still hurts player.
+      if (dashActive > 0 && rectsOverlap(player, boss) && !boss.hitThisDash && !(boss.phaseInvuln > 0)) {
         boss.hp--;
         boss.hitFlash = 0.3;
         boss.hitThisDash = true;
@@ -4474,6 +4588,11 @@
             life: 0.5, color: '#ff6bd4', size: 4, gravity: 0,
           });
         }
+      }
+      // Phase 19: dispatch per-boss attack pattern (overlays the baseline summon).
+      if (boss.meta && boss.meta.pattern) {
+        const pat = BOSS_PATTERNS[boss.meta.pattern];
+        if (pat) pat(boss, dt);
       }
     }
 
@@ -5018,7 +5137,24 @@
         ctx.stroke();
         ctx.restore();
       }
+      // Phase 19: LUNGE telegraph — pulsing red ring + line to target during 'tele' phase.
+      if (boss.lungePhase === 'tele') {
+        const pulse = 0.4 + 0.6 * Math.abs(Math.sin(performance.now() * 0.012));
+        ctx.save();
+        ctx.strokeStyle = `rgba(255,80,80,${pulse})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(boss.x + boss.w/2, boss.y + boss.h/2, boss.w * 0.85, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(boss.x + boss.w/2, boss.y + boss.h/2);
+        ctx.lineTo(boss.lungeTx || 0, boss.lungeTy || 0);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
+      // Phase 19: PHASE pattern bosses fade to 30% during invuln window.
+      if (boss.phaseInvuln && boss.phaseInvuln > 0) ctx.globalAlpha = 0.3;
       ctx.shadowBlur = 24; ctx.shadowColor = '#ff6bd4';
       ctx.fillStyle = boss.hitFlash > 0 ? '#fff' : (boss.telegraphT > 0 && Math.floor(boss.telegraphT * 15) % 2 === 0 ? '#ffaede' : '#ff6bd4');
       ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
