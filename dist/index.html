@@ -3663,16 +3663,29 @@
       else if (rank === 2) cls.push('top2');
       else if (rank === 3) cls.push('top3');
       if (lastSubmittedEntry && e.ts === lastSubmittedEntry.ts && e.name === lastSubmittedEntry.name) cls.push('self');
+      // Phase 25: rows with stored replays are clickable to spectate
+      if (e.challengeId) cls.push('replayable');
       row.className = cls.join(' ');
       const charLabel = (e.char || 'tfs').toUpperCase() + (e.asc > 0 ? ` A${e.asc}` : '');
+      const playIcon = e.challengeId ? ' <span style="color:#ffd86b; font-size:10px;" title="Watch replay">▶</span>' : '';
       row.innerHTML = `
         <span>${rank}</span>
-        <span class="lb-name">${escapeHtml(e.name)}</span>
+        <span class="lb-name">${escapeHtml(e.name)}${playIcon}</span>
         <span>${(e.score || 0).toLocaleString()}</span>
         <span>W${e.wave}</span>
         <span>x${e.maxCombo}</span>
         <span class="lb-char">${charLabel}</span>
       `;
+      if (e.challengeId) {
+        row.style.cursor = 'pointer';
+        row.title = 'Click to watch this run';
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-label', `Watch replay of ${e.name}, score ${e.score}`);
+        row.onclick = () => {
+          // Reuse the existing ?challenge=<id> URL-load flow
+          window.location.search = '?challenge=' + encodeURIComponent(e.challengeId);
+        };
+      }
       el.lbList.appendChild(row);
     });
   }
@@ -3681,7 +3694,31 @@
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
+  // Phase 25: best-effort replay upload alongside leaderboard submission. If we have a
+  // recorded run, POST it to /api/challenge first to get an ID, then include the ID in
+  // the leaderboard payload so spectators can click leaderboard rows to watch the run.
+  async function uploadReplayForLeaderboard(name) {
+    if (!activeSeedStr || !myReplay || myReplay.length === 0) return null;
+    try {
+      const r = await fetch('/api/challenge', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name, seed: activeSeedStr,
+          char: meta.selectedChar, asc: meta.selectedAsc || 0,
+          score, wave, maxCombo,
+          mode: dailyMode ? 'daily' : 'endless',
+          replay: myReplay,
+        }),
+      });
+      if (!r.ok) return null;
+      const res = await r.json();
+      return res.id || null;
+    } catch (e) { return null; }
+  }
+
   async function submitRun(name) {
+    // Fire replay upload first (non-blocking on failure) so we can include the ID
+    const challengeId = await uploadReplayForLeaderboard(name);
     const payload = {
       name,
       score,
@@ -3691,6 +3728,7 @@
       asc: meta.selectedAsc || 0,
       seed: activeSeedStr,
       mode: dailyMode ? 'daily' : 'endless',
+      challengeId,  // Phase 25: null if replay upload failed; entry stays viewable, just non-clickable
     };
     try {
       const r = await fetch(LB_API, {

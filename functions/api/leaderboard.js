@@ -165,6 +165,10 @@ export async function onRequest(context) {
       asc: body.asc || 0,
       seed: body.seed ? String(body.seed).slice(0, 128) : null,
       mode: body.mode,
+      // Phase 25: optional challengeId — if the client also POSTed the replay to
+      // /api/challenge before submitting, this is the returned ID so leaderboard
+      // viewers can click the row to spectate the run.
+      challengeId: body.challengeId && typeof body.challengeId === 'string' ? body.challengeId.slice(0, 32) : null,
       date: todayDate(),
       ts: Date.now(),
     };
