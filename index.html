@@ -743,32 +743,46 @@
 </style>
 </head>
 <body>
+<!-- Phase 21: SVG color-matrix filters for colorblind-aware palette options -->
+<svg style="position:absolute; width:0; height:0; pointer-events:none;" aria-hidden="true">
+  <defs>
+    <filter id="cb-protan">
+      <feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/>
+    </filter>
+    <filter id="cb-deutan">
+      <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/>
+    </filter>
+    <filter id="cb-tritan">
+      <feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
 <div id="scaler">
-<div id="wrap">
-  <canvas id="game" width="800" height="600"></canvas>
+<div id="wrap" role="application" aria-label="TFS_TILE arena">
+  <canvas id="game" width="800" height="600" aria-label="Game arena. Use arrow keys to move and space to dash."></canvas>
 
-  <div id="hud">
-    <div class="hud-group">
+  <div id="hud" role="status" aria-live="polite" aria-atomic="false">
+    <div class="hud-group" aria-label="Lives remaining">
       <span class="hud-label">LIVES</span>
       <span class="hud-value" id="lives">3</span>
     </div>
-    <div class="hud-group hud-center">
+    <div class="hud-group hud-center" aria-label="Current wave">
       <span class="hud-label">WAVE</span>
       <span class="hud-value" id="wave">1</span>
     </div>
-    <div class="hud-group" style="text-align:right;">
+    <div class="hud-group" style="text-align:right;" aria-label="Score and combo">
       <span class="hud-label">SCORE</span>
       <span class="hud-value" id="score">0</span>
       <span id="combo">x1</span>
     </div>
   </div>
 
-  <div id="dashLabel">DASH [SPACE]</div>
-  <div id="dashBar"><div id="dashFill" style="width:100%;"></div></div>
+  <div id="dashLabel" aria-hidden="true">DASH [SPACE]</div>
+  <div id="dashBar" role="progressbar" aria-label="Dash cooldown" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="dashFill" style="width:100%;"></div></div>
 
   <!-- Touch controls -->
-  <div id="joy"><div id="joyStick"></div></div>
-  <div id="dashBtn">DASH</div>
+  <div id="joy" role="button" aria-label="Movement joystick"><div id="joyStick" aria-hidden="true"></div></div>
+  <div id="dashBtn" role="button" aria-label="Dash button">DASH</div>
 
   <div id="metaBar">
     <span>LV <span id="metaLv">1</span></span>
@@ -981,10 +995,13 @@
 
     <div class="settings-row">
       <label>PALETTE</label>
-      <div class="opts" id="setPalette">
-        <button data-v="default">DEFAULT</button>
-        <button data-v="hicontrast">HI-CONTRAST</button>
-        <button data-v="mono">MONOCHROME</button>
+      <div class="opts" id="setPalette" role="radiogroup" aria-label="Palette options including colorblind filters">
+        <button data-v="default" aria-label="Default palette">DEFAULT</button>
+        <button data-v="hicontrast" aria-label="High contrast">HI-CONTRAST</button>
+        <button data-v="mono" aria-label="Monochrome">MONOCHROME</button>
+        <button data-v="protan" aria-label="Protanopia simulation (red-blind)">PROTAN</button>
+        <button data-v="deutan" aria-label="Deuteranopia simulation (green-blind)">DEUTAN</button>
+        <button data-v="tritan" aria-label="Tritanopia simulation (blue-blind)">TRITAN</button>
       </div>
     </div>
 
@@ -1297,6 +1314,18 @@
 
   function vibrate(pattern) { try { navigator.vibrate && navigator.vibrate(pattern); } catch(e) {} }
 
+  // Phase 21: respect OS-level prefers-reduced-motion. If the user hasn't explicitly
+  // chosen a motion setting yet (still on the default 'normal'), and their OS reports
+  // reduced motion preference, soft-default to 'reduced'. Doesn't override an explicit
+  // user choice — they can still pick 'normal' in settings.
+  (function autoReducedMotion() {
+    try {
+      const mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq && mq.matches && meta && meta.settings && meta.settings.motion === 'normal' && !meta.settings._motionUserSet) {
+        meta.settings.motion = 'reduced';
+      }
+    } catch (_) {}
+  })();
   // ---------- Accessibility multipliers (Phase 16) ----------
   function motionMul() {
     const m = meta.settings.motion;
@@ -1317,6 +1346,10 @@
     const p = meta.settings.palette;
     if (p === 'hicontrast') wrap.style.filter = 'contrast(1.25) saturate(1.4)';
     else if (p === 'mono') wrap.style.filter = 'grayscale(1) contrast(1.15)';
+    // Phase 21: colorblind simulation filters (SVG matrices defined in <svg> at top of body)
+    else if (p === 'protan') wrap.style.filter = 'url(#cb-protan)';
+    else if (p === 'deutan') wrap.style.filter = 'url(#cb-deutan)';
+    else if (p === 'tritan') wrap.style.filter = 'url(#cb-tritan)';
     else wrap.style.filter = '';
   }
 
