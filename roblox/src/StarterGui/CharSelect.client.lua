@@ -99,7 +99,7 @@ ascDesc.Parent = overlay
 -- START button
 local startBtn = Instance.new("TextButton")
 startBtn.Size = UDim2.new(0, 200, 0, 44)
-startBtn.Position = UDim2.new(0.5, -100, 0.78, 0)
+startBtn.Position = UDim2.new(0.5, -210, 0.78, 0)
 startBtn.BackgroundColor3 = Color3.fromRGB(5, 5, 16)
 startBtn.BackgroundTransparency = 0.2
 startBtn.Text = "START"
@@ -112,6 +112,26 @@ startStroke.Color = Color3.fromRGB(122, 230, 255); startStroke.Thickness = 2
 startStroke.Parent = startBtn
 local startCorner = Instance.new("UICorner")
 startCorner.CornerRadius = UDim.new(0, 4); startCorner.Parent = startBtn
+
+-- Wave 12: SKILLS button (opens SkillTree overlay)
+local skillsBtn = Instance.new("TextButton")
+skillsBtn.Size = UDim2.new(0, 200, 0, 44)
+skillsBtn.Position = UDim2.new(0.5, 10, 0.78, 0)
+skillsBtn.BackgroundColor3 = Color3.fromRGB(5, 5, 16)
+skillsBtn.BackgroundTransparency = 0.2
+skillsBtn.Text = "SKILLS"
+skillsBtn.TextColor3 = Color3.fromRGB(255, 216, 107)
+skillsBtn.Font = Enum.Font.Code; skillsBtn.TextSize = 18
+skillsBtn.Parent = overlay
+local skillsStroke = Instance.new("UIStroke")
+skillsStroke.Color = Color3.fromRGB(255, 216, 107); skillsStroke.Thickness = 2
+skillsStroke.Parent = skillsBtn
+local skillsCorner = Instance.new("UICorner")
+skillsCorner.CornerRadius = UDim.new(0, 4); skillsCorner.Parent = skillsBtn
+skillsBtn.MouseButton1Click:Connect(function()
+	overlay.Visible = false
+	if _G.TFS_SKILLTREE then _G.TFS_SKILLTREE.show() end
+end)
 
 -- Selection state
 local selectedChar = "tfs"
@@ -298,7 +318,8 @@ local function applyAndStart()
 	_G.TFS_MODS.shield = false
 	_G.TFS_MODS.noHeals = false
 
-	-- Apply character then ascension
+	-- Apply skills first (baseline), then character on top, then ascension on top
+	if _G.TFS_SKILLS then _G.TFS_SKILLS.applyAll(_G.TFS_META, _G.TFS_MODS) end
 	if CHARS_API then CHARS_API.apply(selectedChar, _G.TFS_MODS) end
 	if ASC_API then ASC_API.apply(selectedAsc, _G.TFS_MODS) end
 

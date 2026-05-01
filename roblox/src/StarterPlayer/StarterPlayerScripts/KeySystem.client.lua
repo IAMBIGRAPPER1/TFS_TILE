@@ -162,6 +162,12 @@ local function startWave(w)
 		end
 	end
 	wave = w
+	-- Wave 12: SURVIVOR skill grants +1 life every 5 waves cleared (cap 5)
+	if w > 1 and (_G.TFS_MODS and _G.TFS_MODS.survivor) and ((w - 1) % 5) == 0 then
+		if _G.TFS_HUD then
+			_G.TFS_HUD.lives = math.min((_G.TFS_HUD.lives or 3) + 1, 5)
+		end
+	end
 	-- Phase 9: ascension can change boss frequency
 	local bossFreq = (_G.TFS_MODS and _G.TFS_MODS.bossFreq) or 10
 	local isBoss = (w % bossFreq == 0) and w > 0
@@ -281,13 +287,20 @@ Run.RenderStepped:Connect(function(dt)
 		elseif bDist < 5.5 and _G.TFS_HUD and not _G.TFS_HUD.dashing then
 			-- Body contact hurts player (not during dash)
 			if not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
-				_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
-				_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
-				_G.TFS_HUD.invuln = true
-				task.delay(1.4, function()
-					if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
-				end)
-				if _G.TFS_HUD.lives <= 0 then _G.TFS_HUD.dead = true end
+				-- Wave 12: GRIT skill / HEAVY shield absorbs first hit
+				if _G.TFS_MODS and _G.TFS_MODS.shield then
+					_G.TFS_MODS.shield = false
+					_G.TFS_HUD.invuln = true
+					task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
+				else
+					_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+					_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
+					_G.TFS_HUD.invuln = true
+					task.delay(1.4, function()
+						if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
+					end)
+					if _G.TFS_HUD.lives <= 0 then _G.TFS_HUD.dead = true end
+				end
 			end
 		end
 		-- Reset dash-hit flag when not dashing

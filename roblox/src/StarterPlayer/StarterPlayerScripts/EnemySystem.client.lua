@@ -160,11 +160,18 @@ Run.RenderStepped:Connect(function(dt)
 							local pp2 = playerCube and playerCube.Position
 							if pp2 and math.sqrt((pp2.X-px)^2+(pp2.Z-pz)^2) < 2.2 then
 								if _G.TFS_HUD and not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
-									_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
-									_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
-									_G.TFS_HUD.invuln = true
-									task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
-									if _G.TFS_HUD.lives <= 0 then _G.TFS_HUD.dead = true end
+									-- Wave 12: GRIT skill / HEAVY shield absorbs first hit
+									if _G.TFS_MODS and _G.TFS_MODS.shield then
+										_G.TFS_MODS.shield = false
+										_G.TFS_HUD.invuln = true
+										task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
+									else
+										_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+										_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
+										_G.TFS_HUD.invuln = true
+										task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
+										if _G.TFS_HUD.lives <= 0 then _G.TFS_HUD.dead = true end
+									end
 								end
 								proj:Destroy()
 								return
@@ -249,27 +256,35 @@ Run.RenderStepped:Connect(function(dt)
 		end
 		if dist < 2.8 then
 			if _G.TFS_HUD and not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
-				_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
-				_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
-				_G.TFS_HUD.invuln = true
-				if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_hit") end
-				if playerCube then
-					playerCube.Color = Color3.fromRGB(255, 80, 80)
-				end
-				-- 1.4s invuln (matches web version)
-				task.delay(1.4, function()
-					if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
-					if playerCube and not (_G.TFS_HUD and _G.TFS_HUD.dead) then
-						playerCube.Color = Color3.fromRGB(122, 230, 255)
-					end
-				end)
-				-- Death check
-				if _G.TFS_HUD.lives <= 0 then
-					_G.TFS_HUD.dead = true
-					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_die") end
+				-- Wave 12: GRIT skill / HEAVY shield absorbs first hit
+				if _G.TFS_MODS and _G.TFS_MODS.shield then
+					_G.TFS_MODS.shield = false
+					_G.TFS_HUD.invuln = true
+					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_graze") end
+					task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
+				else
+					_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+					_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
+					_G.TFS_HUD.invuln = true
+					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_hit") end
 					if playerCube then
-						playerCube.Color = Color3.fromRGB(255, 40, 40)
-						playerCube.Transparency = 0.6
+						playerCube.Color = Color3.fromRGB(255, 80, 80)
+					end
+					-- 1.4s invuln (matches web version)
+					task.delay(1.4, function()
+						if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
+						if playerCube and not (_G.TFS_HUD and _G.TFS_HUD.dead) then
+							playerCube.Color = Color3.fromRGB(122, 230, 255)
+						end
+					end)
+					-- Death check
+					if _G.TFS_HUD.lives <= 0 then
+						_G.TFS_HUD.dead = true
+						if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_die") end
+						if playerCube then
+							playerCube.Color = Color3.fromRGB(255, 40, 40)
+							playerCube.Transparency = 0.6
+						end
 					end
 				end
 			end

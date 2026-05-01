@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local STORE = DataStoreService:GetDataStore("TFS_META_v5")
 local AchievementsData = require(ReplicatedStorage:WaitForChild("AchievementsData"))
+local SkillsData = require(ReplicatedStorage:WaitForChild("SkillsData"))
 
 local DEFAULT_META = {
 	xp = 0,
@@ -34,9 +35,10 @@ local function ensureRemote(name)
 	return r
 end
 
-local saveEvt = ensureRemote("TFS_Save")          -- client → server: end-of-run stats
-local loadEvt = ensureRemote("TFS_LoadMeta")      -- server → client: meta payload
-local achEvt  = ensureRemote("TFS_AchUnlocked")   -- server → client: newly-unlocked achievements
+local saveEvt    = ensureRemote("TFS_Save")          -- client → server: end-of-run stats
+local loadEvt    = ensureRemote("TFS_LoadMeta")      -- server → client: meta payload
+local achEvt     = ensureRemote("TFS_AchUnlocked")   -- server → client: newly-unlocked achievements
+local skillUpEvt = ensureRemote("TFS_SkillUp")       -- client → server: skill upgrade request
 
 local function loadMeta(userId)
 	local key = tostring(userId)
@@ -117,6 +119,35 @@ saveEvt.OnServerEvent:Connect(function(plr, runStats)
 	saveMeta(plr.UserId, meta)
 	-- Send updated meta back so client can re-render unlocks
 	loadEvt:FireClient(plr, meta)
+end)
+
+-- Wave 12: skill upgrade handler (server-authoritative)
+skillUpEvt.OnServerEvent:Connect(function(plr, skillId)
+	if type(skillId) ~= "string" then return end
+	local meta = cache[plr.UserId]
+	if not meta then meta = loadMeta(plr.UserId); cache[plr.UserId] = meta end
+	meta.skills = meta.skills or {}
+	local skill = SkillsData.byId(skillId)
+	if not skill then return end
+	local rank = meta.skills[skillId] or 0
+	if rank >= skill.max then return end
+	local cost = skill.cost[rank + 1]
+	if not cost then return end
+	if (meta.xp or 0) < cost then return end
+	meta.xp = meta.xp - cost
+	meta.skills[skillId] = rank + 1
+	-- Re-check fullsp achievement (might unlock now)
+	local newly = AchievementsData.checkAll({}, meta)
+	saveMeta(plr.UserId, meta)
+	loadEvt:FireClient(plr, meta)
+	if #newly > 0 then
+		for _, a in ipairs(newly) do
+			print(string.format("[TFS_META] %s unlocked: %s (+%d XP)", plr.Name, a.name, a.xp))
+		end
+		achEvt:FireClient(plr, newly)
+	end
+	print(string.format("[TFS_META] %s upgraded %s to rank %d (-%d SP, %d remaining)",
+		plr.Name, skill.name, rank + 1, cost, meta.xp))
 end)
 
 print("[TFS_TILE] Meta save server initialized")
