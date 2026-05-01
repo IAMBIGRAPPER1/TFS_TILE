@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local STORE = DataStoreService:GetDataStore("TFS_META_v5")
+local AchievementsData = require(ReplicatedStorage:WaitForChild("AchievementsData"))
 
 local DEFAULT_META = {
 	xp = 0,
@@ -33,8 +34,9 @@ local function ensureRemote(name)
 	return r
 end
 
-local saveEvt = ensureRemote("TFS_Save")     -- client → server: end-of-run stats
-local loadEvt = ensureRemote("TFS_LoadMeta") -- server → client: meta payload
+local saveEvt = ensureRemote("TFS_Save")          -- client → server: end-of-run stats
+local loadEvt = ensureRemote("TFS_LoadMeta")      -- server → client: meta payload
+local achEvt  = ensureRemote("TFS_AchUnlocked")   -- server → client: newly-unlocked achievements
 
 local function loadMeta(userId)
 	local key = tostring(userId)
@@ -68,9 +70,17 @@ local cache = {}
 Players.PlayerAdded:Connect(function(plr)
 	local meta = loadMeta(plr.UserId)
 	cache[plr.UserId] = meta
-	-- Wait briefly for client scripts to wire up listeners, then push
+	-- Wave 10: backfill achievements that match prior progress (no run-stats payload)
+	local backfilled = AchievementsData.checkAll({}, meta)
+	-- Wait briefly for client scripts to wire up listeners, then push meta + any backfill toasts
 	task.wait(2)
 	loadEvt:FireClient(plr, meta)
+	if #backfilled > 0 then
+		for _, a in ipairs(backfilled) do
+			print(string.format("[TFS_META] %s backfilled: %s (+%d XP)", plr.Name, a.name, a.xp))
+		end
+		achEvt:FireClient(plr, backfilled)
+	end
 end)
 
 Players.PlayerRemoving:Connect(function(plr)
@@ -93,6 +103,15 @@ saveEvt.OnServerEvent:Connect(function(plr, runStats)
 	meta.xp = (meta.xp or 0) + math.floor((tonumber(runStats.score) or 0) / 100)
 	if tonumber(runStats.ascension) then
 		meta.maxAscReached = math.max(meta.maxAscReached or 0, tonumber(runStats.ascension))
+	end
+
+	-- Wave 10: check + grant achievements (server-authoritative XP)
+	local newly = AchievementsData.checkAll(runStats, meta)
+	if #newly > 0 then
+		for _, a in ipairs(newly) do
+			print(string.format("[TFS_META] %s unlocked: %s (+%d XP)", plr.Name, a.name, a.xp))
+		end
+		achEvt:FireClient(plr, newly)
 	end
 
 	saveMeta(plr.UserId, meta)

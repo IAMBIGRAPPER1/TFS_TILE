@@ -41,6 +41,8 @@ CAS:BindAction("Dash",function(_,st)
 			dashing=true dtimer=DDUR dcd=DCD ddx=x ddz=z
 			if cube then cube.Color=Color3.fromRGB(182,255,107) end
 			if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_dash") end
+			-- Wave 10: per-run dash counter for GROUNDED achievement
+			if _G.TFS_HUD then _G.TFS_HUD.dashesUsed = (_G.TFS_HUD.dashesUsed or 0) + 1 end
 		end
 	end
 	return Enum.ContextActionResult.Sink

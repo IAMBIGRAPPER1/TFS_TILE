@@ -156,7 +156,7 @@ Run.RenderStepped:Connect(function()
 		scoreVal.Text = tostring(_G.TFS_HUD.score or 0)
 		comboVal.Text = "x" .. tostring(_G.TFS_HUD.combo or 1)
 		bg.Visible = true
-		-- Save run data to server (Phase 9: full payload for meta unlocks)
+		-- Save run data to server (Phase 9 + Wave 10 stats for meta unlocks + achievements)
 		local saveEvt = game.ReplicatedStorage:FindFirstChild("TFS_Save")
 		if saveEvt then
 			saveEvt:FireServer({
@@ -165,6 +165,9 @@ Run.RenderStepped:Connect(function()
 				maxCombo = _G.TFS_HUD.maxCombo or _G.TFS_HUD.combo or 1,
 				bossKills = _G.TFS_HUD.bossKills or 0,
 				ascension = _G.TFS_HUD.selectedAsc or 0,
+				dashesUsed = _G.TFS_HUD.dashesUsed or 0,
+				hitsTaken = _G.TFS_HUD.hitsTaken or 0,
+				grazes = _G.TFS_HUD.grazes or 0,
 			})
 		end
 	end

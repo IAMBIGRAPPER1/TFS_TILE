@@ -161,6 +161,7 @@ Run.RenderStepped:Connect(function(dt)
 							if pp2 and math.sqrt((pp2.X-px)^2+(pp2.Z-pz)^2) < 2.2 then
 								if _G.TFS_HUD and not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
 									_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+									_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
 									_G.TFS_HUD.invuln = true
 									task.delay(1.4, function() if _G.TFS_HUD then _G.TFS_HUD.invuln = false end end)
 									if _G.TFS_HUD.lives <= 0 then _G.TFS_HUD.dead = true end
@@ -249,6 +250,7 @@ Run.RenderStepped:Connect(function(dt)
 		if dist < 2.8 then
 			if _G.TFS_HUD and not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
 				_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+				_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
 				_G.TFS_HUD.invuln = true
 				if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_hit") end
 				if playerCube then

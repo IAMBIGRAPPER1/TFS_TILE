@@ -153,6 +153,10 @@ local function startWave(w)
 			_G.TFS_HUD.combo = 1
 			_G.TFS_HUD.maxCombo = 1
 			_G.TFS_HUD.bossKills = 0
+			-- Wave 10: per-run stat counters for achievement checks
+			_G.TFS_HUD.dashesUsed = 0
+			_G.TFS_HUD.hitsTaken = 0
+			_G.TFS_HUD.grazes = 0
 		end
 	end
 	wave = w
@@ -276,6 +280,7 @@ Run.RenderStepped:Connect(function(dt)
 			-- Body contact hurts player (not during dash)
 			if not _G.TFS_HUD.invuln and not _G.TFS_HUD.dead and not _G.TFS_HUD.dashing then
 				_G.TFS_HUD.lives = math.max(0, (_G.TFS_HUD.lives or 3) - 1)
+				_G.TFS_HUD.hitsTaken = (_G.TFS_HUD.hitsTaken or 0) + 1
 				_G.TFS_HUD.invuln = true
 				task.delay(1.4, function()
 					if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
