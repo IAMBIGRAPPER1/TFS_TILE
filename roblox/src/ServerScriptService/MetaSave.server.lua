@@ -1,0 +1,103 @@
+-- TFS_TILE - Meta Save (Phase 9 server-side persistence)
+-- Mirrors the web version's localStorage["tfs_tile_meta_v5"] schema, per-player.
+-- DataStore key: TFS_META_v5/<userId>.
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local STORE = DataStoreService:GetDataStore("TFS_META_v5")
+
+local DEFAULT_META = {
+	xp = 0,
+	bestWave = 0,
+	bestScore = 0,
+	maxCombo = 0,
+	bossKills = 0,
+	totalRuns = 0,
+	selectedChar = "tfs",
+	selectedAsc = 0,
+	maxAscReached = 0,
+	achUnlocked = {},
+	lastSavedAt = 0,
+}
+
+-- RemoteEvents
+local function ensureRemote(name)
+	local r = ReplicatedStorage:FindFirstChild(name)
+	if not r then
+		r = Instance.new("RemoteEvent")
+		r.Name = name
+		r.Parent = ReplicatedStorage
+	end
+	return r
+end
+
+local saveEvt = ensureRemote("TFS_Save")     -- client → server: end-of-run stats
+local loadEvt = ensureRemote("TFS_LoadMeta") -- server → client: meta payload
+
+local function loadMeta(userId)
+	local key = tostring(userId)
+	local ok, raw = pcall(function() return STORE:GetAsync(key) end)
+	if ok and type(raw) == "table" then
+		-- Merge with defaults so new fields don't crash old saves
+		local merged = {}
+		for k, v in pairs(DEFAULT_META) do merged[k] = v end
+		for k, v in pairs(raw) do merged[k] = v end
+		merged.achUnlocked = merged.achUnlocked or {}
+		return merged
+	end
+	-- Fresh / failed load — return defaults
+	local fresh = {}
+	for k, v in pairs(DEFAULT_META) do fresh[k] = v end
+	fresh.achUnlocked = {}
+	return fresh
+end
+
+local function saveMeta(userId, meta)
+	local key = tostring(userId)
+	meta.lastSavedAt = os.time()
+	local ok, err = pcall(function() STORE:SetAsync(key, meta) end)
+	if not ok then warn("[TFS_META] save failed for "..key..": "..tostring(err)) end
+	return ok
+end
+
+-- Track in-memory per-player meta
+local cache = {}
+
+Players.PlayerAdded:Connect(function(plr)
+	local meta = loadMeta(plr.UserId)
+	cache[plr.UserId] = meta
+	-- Wait briefly for client scripts to wire up listeners, then push
+	task.wait(2)
+	loadEvt:FireClient(plr, meta)
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+	local meta = cache[plr.UserId]
+	if meta then saveMeta(plr.UserId, meta) end
+	cache[plr.UserId] = nil
+end)
+
+-- Catch end-of-run save fired by DeathScreen
+saveEvt.OnServerEvent:Connect(function(plr, runStats)
+	if type(runStats) ~= "table" then return end
+	local meta = cache[plr.UserId]
+	if not meta then meta = loadMeta(plr.UserId); cache[plr.UserId] = meta end
+
+	meta.totalRuns = (meta.totalRuns or 0) + 1
+	meta.bestWave = math.max(meta.bestWave or 0, tonumber(runStats.wave) or 0)
+	meta.bestScore = math.max(meta.bestScore or 0, tonumber(runStats.score) or 0)
+	meta.maxCombo = math.max(meta.maxCombo or 0, tonumber(runStats.maxCombo) or 0)
+	meta.bossKills = (meta.bossKills or 0) + (tonumber(runStats.bossKills) or 0)
+	meta.xp = (meta.xp or 0) + math.floor((tonumber(runStats.score) or 0) / 100)
+	if tonumber(runStats.ascension) then
+		meta.maxAscReached = math.max(meta.maxAscReached or 0, tonumber(runStats.ascension))
+	end
+
+	saveMeta(plr.UserId, meta)
+	-- Send updated meta back so client can re-render unlocks
+	loadEvt:FireClient(plr, meta)
+end)
+
+print("[TFS_TILE] Meta save server initialized")

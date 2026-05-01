@@ -12,6 +12,8 @@ local COMBO_DECAY = 4.0
 local score = 0
 local playerCube = nil
 local runGen = 0
+local maxComboThisRun = 1
+local bossKillsThisRun = 0
 
 local function spawnKey(x, z)
 	local p = Instance.new("Part")
@@ -144,15 +146,24 @@ local function startWave(w)
 		combo = 1
 		comboTimer = 0
 		bossCount = 0
+		maxComboThisRun = 1
+		bossKillsThisRun = 0
 		if _G.TFS_HUD then
 			_G.TFS_HUD.score = 0
 			_G.TFS_HUD.combo = 1
+			_G.TFS_HUD.maxCombo = 1
+			_G.TFS_HUD.bossKills = 0
 		end
 	end
 	wave = w
-	local isBoss = (w % 10 == 0) and w > 0
-	local enemyCount = math.min(14, 2 + math.floor(w * 0.6))
-	local keyCount = math.min(8, 3 + math.floor(w / 2.5))
+	-- Phase 9: ascension can change boss frequency
+	local bossFreq = (_G.TFS_MODS and _G.TFS_MODS.bossFreq) or 10
+	local isBoss = (w % bossFreq == 0) and w > 0
+	-- Phase 9: extraEnemies (cards/ascension), keyReduction (cards/ascension/echo)
+	local extraE = (_G.TFS_MODS and _G.TFS_MODS.extraEnemies) or 0
+	local keyDelta = (_G.TFS_MODS and _G.TFS_MODS.keyReduction) or 0
+	local enemyCount = math.min(20, 2 + math.floor(w * 0.6) + extraE)
+	local keyCount = math.max(1, math.min(10, 3 + math.floor(w / 2.5) - keyDelta))
 
 	-- Clean up old boss
 	destroyBoss()
@@ -231,16 +242,22 @@ Run.RenderStepped:Connect(function(dt)
 				-- Update HP bar
 				local fill = boss:FindFirstChild("Fill", true)
 				if fill then fill.Size = UDim2.new(bossHP / bossMaxHP, 0, 1, 0) end
-				score = score + 500 * combo
+				local sMul = (_G.TFS_MODS and _G.TFS_MODS.scoreMul) or 1
+				score = score + math.floor(500 * combo * sMul)
 				if _G.TFS_HUD then _G.TFS_HUD.score = score end
 				-- Boss defeated?
 				if bossHP <= 0 then
 					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_bossDie") end
 					destroyBoss()
-					score = score + 3000 * wave
+					score = score + math.floor(3000 * wave * sMul)
+					bossKillsThisRun = bossKillsThisRun + 1
 					if _G.TFS_HUD then
 						_G.TFS_HUD.score = score
-						_G.TFS_HUD.lives = math.min((_G.TFS_HUD.lives or 3) + 1, 5)
+						_G.TFS_HUD.bossKills = bossKillsThisRun
+						-- Phase 9: noHeals from ascension blocks the +1 life on boss kill
+						if not (_G.TFS_MODS and _G.TFS_MODS.noHeals) then
+							_G.TFS_HUD.lives = math.min((_G.TFS_HUD.lives or 3) + 1, 5)
+						end
 					end
 					local thisGen = runGen
 					local nextWave = wave + 1
@@ -311,16 +328,19 @@ Run.RenderStepped:Connect(function(dt)
 
 				-- Combo
 				combo = math.min(combo + 1, 16)
-				comboTimer = COMBO_DECAY
+				comboTimer = (_G.TFS_MODS and _G.TFS_MODS.comboDecay) or COMBO_DECAY
+				if combo > maxComboThisRun then maxComboThisRun = combo end
 
-				-- Score
-				local gain = 100 * combo
+				-- Score (Phase 9: scoreMul from chars/cards/ascension)
+				local sMul = (_G.TFS_MODS and _G.TFS_MODS.scoreMul) or 1
+				local gain = math.floor(100 * combo * sMul)
 				score = score + gain
 
 				-- Update HUD
 				if _G.TFS_HUD then
 					_G.TFS_HUD.score = score
 					_G.TFS_HUD.combo = combo
+					_G.TFS_HUD.maxCombo = maxComboThisRun
 					_G.TFS_HUD.keysCollected = keysCollected
 					_G.TFS_HUD.keysNeeded = keysNeeded
 				end
@@ -328,7 +348,7 @@ Run.RenderStepped:Connect(function(dt)
 				-- Wave clear?
 				if keysCollected >= keysNeeded then
 					if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_wave") end
-					score = score + 500 * wave
+					score = score + math.floor(500 * wave * sMul)
 					if _G.TFS_HUD then _G.TFS_HUD.score = score end
 					local thisGen = runGen
 					local nextWave = wave + 1
@@ -347,17 +367,7 @@ Run.RenderStepped:Connect(function(dt)
 	end
 end)
 
--- Init: don't auto-start. Wait for CharSelect to call _G.TFS_WAVE.startWave(1).
--- Fallback: if CharSelect never fires (e.g. removed), kick off after 8s.
-task.spawn(function()
-	task.wait(8)
-	if _G.TFS_HUD and not _G.TFS_HUD._waveStarted then
-		_G.TFS_HUD._waveStarted = true
-		_G.TFS_HUD.invuln = true
-		startWave(1)
-		task.delay(1.5, function()
-			if _G.TFS_HUD then _G.TFS_HUD.invuln = false end
-		end)
-	end
-end)
-print("[TFS] Key system ready")
+-- Init: do NOT auto-start. CharSelect.applyAndStart calls _G.TFS_WAVE.startWave(1)
+-- when the player clicks START. If CharSelect is missing, the game will sit idle
+-- with no enemies/keys spawned — that's correct behavior, not a stuck state.
+print("[TFS] Key system ready (waiting for CharSelect)")

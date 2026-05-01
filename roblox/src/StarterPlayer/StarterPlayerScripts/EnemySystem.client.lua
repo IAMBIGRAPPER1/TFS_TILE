@@ -188,9 +188,10 @@ Run.RenderStepped:Connect(function(dt)
 			end
 		end
 
-		-- Move
-		e.x = e.x + e.dx * dt
-		e.z = e.z + e.dz * dt
+		-- Move (Phase 9: enemySpeedMul from ascension/cards/aspect)
+		local em = (_G.TFS_MODS and _G.TFS_MODS.enemySpeedMul) or 1
+		e.x = e.x + e.dx * dt * em
+		e.z = e.z + e.dz * dt * em
 
 		-- Wall bounce
 		if e.x < -BX then e.x = -BX; e.dx = -e.dx end
