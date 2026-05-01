@@ -1326,8 +1326,10 @@
     sprite.src = dataUrl || 'TFS_TILE.png';
   }
 
-  const winAudio = new Audio('TFS_TILE.wav');
-  winAudio.preload = 'auto';
+  const R2_WAV_URL = 'https://pub-54476e1d481b4330bda812bc2ab0931c.r2.dev/TFS_TILE.wav';
+  const winAudio = new Audio(R2_WAV_URL || 'TFS_TILE.wav');
+  winAudio.preload = 'none';
+  winAudio.crossOrigin = 'anonymous';
   winAudio.volume = 0.7;
 
   let actx = null;
