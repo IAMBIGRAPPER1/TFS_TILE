@@ -33,8 +33,20 @@ function todayDate() {
   return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
 }
 
-function keyFor(mode, date) {
-  if (mode === 'daily') return `daily:${date || todayDate()}`;
+// Phase 23: ISO-week-ish key (matches client weekKey() in index.html). Used for the
+// WEEKLY leaderboard mode + the Weekly Modifier (Glass Cannon Week, etc.) rotation.
+function weekKey() {
+  const d = new Date();
+  d.setUTCHours(0, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNum = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${weekNum.toString().padStart(2, '0')}`;
+}
+
+function keyFor(mode, dateOrWeek) {
+  if (mode === 'daily') return `daily:${dateOrWeek || todayDate()}`;
+  if (mode === 'weekly') return `weekly:${dateOrWeek || weekKey()}`;
   return 'alltime:top';
 }
 
@@ -123,9 +135,12 @@ export async function onRequest(context) {
   if (request.method === 'GET') {
     const mode = url.searchParams.get('mode') || 'alltime';
     const date = url.searchParams.get('date') || todayDate();
-    if (mode !== 'daily' && mode !== 'alltime') return bad('mode must be daily or alltime');
-    const entries = await loadEntries(env, keyFor(mode, date));
-    return json({ mode, date: mode === 'daily' ? date : null, entries, max: MAX_ENTRIES });
+    const week = url.searchParams.get('week') || weekKey();
+    if (mode !== 'daily' && mode !== 'alltime' && mode !== 'weekly') return bad('mode must be daily, weekly, or alltime');
+    const dateOrWeek = mode === 'weekly' ? week : (mode === 'daily' ? date : null);
+    const entries = await loadEntries(env, keyFor(mode, dateOrWeek));
+    const extra = mode === 'weekly' ? { week } : (mode === 'daily' ? { date } : {});
+    return json({ mode, ...extra, entries, max: MAX_ENTRIES });
   }
 
   if (request.method === 'POST') {
@@ -173,12 +188,23 @@ export async function onRequest(context) {
       dailyRank = savedDaily.findIndex(e => e.ts === entry.ts && e.name === entry.name && e.score === entry.score);
     }
 
+    // Phase 23: ALWAYS also append to the current ISO-week leaderboard. Weekly competes
+    // across all run modes (endless and daily), filtered by the active Weekly Modifier.
+    const wKey = keyFor('weekly', weekKey());
+    const wEntries = await loadEntries(env, wKey);
+    wEntries.push(entry);
+    wEntries.sort((a, b) => b.score - a.score);
+    const savedWeekly = await saveEntries(env, wKey, wEntries);
+    const weeklyRank = savedWeekly.findIndex(e => e.ts === entry.ts && e.name === entry.name && e.score === entry.score);
+
     return json({
       ok: true,
       entry,
       alltimeRank: allRank >= 0 ? allRank + 1 : null,
       dailyRank: dailyRank != null && dailyRank >= 0 ? dailyRank + 1 : null,
+      weeklyRank: weeklyRank >= 0 ? weeklyRank + 1 : null,
       alltimeTotal: savedAll.length,
+      weeklyKey: weekKey(),
     });
   }
 

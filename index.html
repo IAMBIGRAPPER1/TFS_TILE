@@ -1046,6 +1046,7 @@
     <h2 style="color:#ffd86b;">LEADERBOARD</h2>
     <div class="lb-tabs">
       <div class="lb-tab active" data-mode="daily" id="lbTabDaily">DAILY</div>
+      <div class="lb-tab" data-mode="weekly" id="lbTabWeekly">WEEKLY</div>
       <div class="lb-tab" data-mode="alltime" id="lbTabAll">ALL-TIME</div>
     </div>
     <div class="lb-status" id="lbStatus">Loading...</div>
@@ -2390,6 +2391,7 @@
     lbList: document.getElementById('lbList'),
     lbStatus: document.getElementById('lbStatus'),
     lbTabDaily: document.getElementById('lbTabDaily'),
+    lbTabWeekly: document.getElementById('lbTabWeekly'),
     lbTabAll: document.getElementById('lbTabAll'),
     submitForm: document.getElementById('submitForm'),
     submitNameInput: document.getElementById('submitNameInput'),
@@ -3087,10 +3089,12 @@
   };
   document.getElementById('lbCloseBtn').onclick = () => { hideAll(); renderMetaHud(); el.title.classList.remove('hidden'); };
   el.lbTabDaily.onclick = () => setLbMode('daily');
+  el.lbTabWeekly.onclick = () => setLbMode('weekly');
   el.lbTabAll.onclick = () => setLbMode('alltime');
   function setLbMode(mode) {
     currentLbMode = mode;
     el.lbTabDaily.classList.toggle('active', mode === 'daily');
+    el.lbTabWeekly.classList.toggle('active', mode === 'weekly');
     el.lbTabAll.classList.toggle('active', mode === 'alltime');
     fetchLeaderboard(mode);
   }
