@@ -14,6 +14,7 @@ local playerCube = nil
 local runGen = 0
 local maxComboThisRun = 1
 local bossKillsThisRun = 0
+local keysTotal = 0  -- Wave 11: total keys this run for EVENT HORIZON compounding
 
 local function spawnKey(x, z)
 	local p = Instance.new("Part")
@@ -148,6 +149,7 @@ local function startWave(w)
 		bossCount = 0
 		maxComboThisRun = 1
 		bossKillsThisRun = 0
+		keysTotal = 0
 		if _G.TFS_HUD then
 			_G.TFS_HUD.score = 0
 			_G.TFS_HUD.combo = 1
@@ -334,6 +336,15 @@ Run.RenderStepped:Connect(function(dt)
 				-- Combo
 				combo = math.min(combo + 1, 16)
 				comboTimer = (_G.TFS_MODS and _G.TFS_MODS.comboDecay) or COMBO_DECAY
+				-- Wave 11: ECHO card grants bonus combo every 5th key
+				if _G.TFS_MODS and _G.TFS_MODS.echo and (keysCollected % 5) == 0 then
+					combo = math.min(combo + 1, 16)
+				end
+				-- Wave 11: EVENT HORIZON compounds scoreMul every 10 total keys
+				keysTotal = keysTotal + 1
+				if _G.TFS_MODS and _G.TFS_MODS.eventHorizon and (keysTotal % 10) == 0 then
+					_G.TFS_MODS.scoreMul = (_G.TFS_MODS.scoreMul or 1) * 1.05
+				end
 				if combo > maxComboThisRun then maxComboThisRun = combo end
 
 				-- Score (Phase 9: scoreMul from chars/cards/ascension)

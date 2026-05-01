@@ -38,7 +38,10 @@ CAS:BindAction("Dash",function(_,st)
 	if not dashing and dcd<=0 then
 		local x,z,m=dir()
 		if m>0 then
-			dashing=true dtimer=DDUR dcd=DCD ddx=x ddz=z
+			-- Wave 11: dashDur (LONG DASH) and dashCd (DASH RESERVE/skill DASH MASTERY) from mods
+			local dur = (_G.TFS_MODS and _G.TFS_MODS.dashDur) or DDUR
+			local cd  = (_G.TFS_MODS and _G.TFS_MODS.dashCd)  or DCD
+			dashing=true dtimer=dur dcd=cd ddx=x ddz=z
 			if cube then cube.Color=Color3.fromRGB(182,255,107) end
 			if _G.TFS_AUDIO then _G.TFS_AUDIO.play("sfx_dash") end
 			-- Wave 10: per-run dash counter for GROUNDED achievement

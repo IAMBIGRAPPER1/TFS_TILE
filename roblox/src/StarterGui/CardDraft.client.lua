@@ -35,6 +35,28 @@ local CARDS = {
 		end},
 	{id="swarm",r="curse",name="SWARM",desc="+3 enemies, +50% XP",icon="※",
 		apply=function(m) m.extraEnemies=(m.extraEnemies or 0)+3 m.xpMul=(m.xpMul or 1)*1.5 end},
+	-- Wave 11: 4 rare/epic cards always in pool
+	{id="long",r="rare",name="LONG DASH",desc="Dash duration +0.1s",icon="⟹",
+		apply=function(m) m.dashDur=(m.dashDur or 0.18)+0.1 end},
+	{id="keymaster",r="rare",name="KEYMASTER",desc="-1 key needed/wave",icon="⚷",
+		apply=function(m) m.keyReduction=(m.keyReduction or 0)+1 end},
+	{id="double",r="rare",name="DOUBLE DRAW",desc="Pick 2 cards next draft",icon="✕",
+		apply=function(m) m.extraDraws=(m.extraDraws or 0)+1 end},
+	{id="echoCard",r="epic",name="ECHO",desc="Every 5th key: bonus combo",icon="☯",
+		apply=function(m) m.echo=true end},
+	-- Wave 11: 4 legendary cards (gated by Wave 10 achievements)
+	{id="cardParadox",r="legendary",name="PARADOX",desc="Each graze adds +1 to combo",icon="∞",
+		unlock="grazer",
+		apply=function(m) m.paradox=true end},
+	{id="cardSeer",r="legendary",name="THE SEER",desc="Draft 4 cards next time",icon="⚝",
+		unlock="daily3",
+		apply=function(m) m.seerNext=true end},
+	{id="cardAnthem",r="legendary",name="ANTHEM",desc="x3 score. Bosses every 5 waves",icon="♪",
+		unlock="anthem",
+		apply=function(m) m.scoreMul=(m.scoreMul or 1)*3 m.bossFreq=math.min(m.bossFreq or 10,5) end},
+	{id="cardEventHorizon",r="legendary",name="EVENT HORIZON",desc="Every 10 keys: scoreMul +5%",icon="●",
+		unlock="singularity",
+		apply=function(m) m.eventHorizon=true end},
 }
 
 local RARITY_COLORS = {
@@ -42,8 +64,9 @@ local RARITY_COLORS = {
 	rare=Color3.fromRGB(122,230,255),
 	epic=Color3.fromRGB(255,216,107),
 	curse=Color3.fromRGB(255,107,212),
+	legendary=Color3.fromRGB(255,180,60),
 }
-local RARITY_W = {common=55,rare=26,epic=8,curse=3}
+local RARITY_W = {common=55,rare=26,epic=8,curse=3,legendary=4}
 
 -- Run mods (cards apply here)
 if not _G.TFS_MODS then _G.TFS_MODS = {} end
@@ -64,8 +87,9 @@ title.TextColor3=Color3.fromRGB(255,216,107) title.Font=Enum.Font.Code
 title.TextSize=28 title.Parent=overlay
 
 local cardRow = Instance.new("Frame")
-cardRow.Name="CardRow" cardRow.Size=UDim2.new(0,620,0,260)
-cardRow.Position=UDim2.new(0.5,-310,0.28,0)
+-- Wave 11: widen to fit up to 4 cards (190px each + 16px padding * 3 = 808)
+cardRow.Name="CardRow" cardRow.Size=UDim2.new(0,820,0,260)
+cardRow.Position=UDim2.new(0.5,-410,0.28,0)
 cardRow.BackgroundTransparency=1 cardRow.Parent=overlay
 
 local layout = Instance.new("UIListLayout")
@@ -75,7 +99,12 @@ layout.Padding=UDim.new(0,16) layout.Parent=cardRow
 
 local function drawCards(n)
 	local pool={}
-	for _,c in ipairs(CARDS) do table.insert(pool,c) end
+	-- Wave 11: filter legendary cards by achievement unlock state
+	for _,c in ipairs(CARDS) do
+		if not c.unlock or (_G.TFS_ACH and _G.TFS_ACH.isUnlocked(c.unlock, _G.TFS_META)) then
+			table.insert(pool,c)
+		end
+	end
 	local picks={}
 	for i=1,n do
 		if #pool==0 then break end
@@ -97,7 +126,13 @@ local function showDraft()
 		if c:IsA("TextButton") then c:Destroy() end
 	end
 
-	local picks = drawCards(3)
+	-- Wave 11: extraDraws (DOUBLE DRAW) adds, seerNext (THE SEER) overrides to 4 once
+	local n = 3 + ((_G.TFS_MODS and _G.TFS_MODS.extraDraws) or 0)
+	if _G.TFS_MODS and _G.TFS_MODS.seerNext then
+		n = math.max(n, 4)
+		_G.TFS_MODS.seerNext = false  -- consume one-shot
+	end
+	local picks = drawCards(n)
 	for i,card in ipairs(picks) do
 		local btn = Instance.new("TextButton")
 		btn.Size=UDim2.new(0,190,0,260)
