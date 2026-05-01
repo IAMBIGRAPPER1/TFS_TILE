@@ -7,8 +7,17 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local STORE = DataStoreService:GetDataStore("TFS_META_v5")
+local LB_ALLTIME = DataStoreService:GetOrderedDataStore("TFS_LB_AllTime_v1")
 local AchievementsData = require(ReplicatedStorage:WaitForChild("AchievementsData"))
 local SkillsData = require(ReplicatedStorage:WaitForChild("SkillsData"))
+
+-- Wave 13: per-day OrderedDataStore lookup (one store per day)
+local function todayKey()
+	return os.date("!%Y-%m-%d")  -- UTC, matches web tfs_tile daily seed convention
+end
+local function lbDailyStore(date)
+	return DataStoreService:GetOrderedDataStore("TFS_LB_Daily_v1_" .. (date or todayKey()))
+end
 
 local DEFAULT_META = {
 	xp = 0,
@@ -39,6 +48,14 @@ local saveEvt    = ensureRemote("TFS_Save")          -- client → server: end-o
 local loadEvt    = ensureRemote("TFS_LoadMeta")      -- server → client: meta payload
 local achEvt     = ensureRemote("TFS_AchUnlocked")   -- server → client: newly-unlocked achievements
 local skillUpEvt = ensureRemote("TFS_SkillUp")       -- client → server: skill upgrade request
+
+-- Wave 13: leaderboard query as RemoteFunction (request/response semantics)
+local lbQuery = ReplicatedStorage:FindFirstChild("TFS_LBQuery")
+if not lbQuery then
+	lbQuery = Instance.new("RemoteFunction")
+	lbQuery.Name = "TFS_LBQuery"
+	lbQuery.Parent = ReplicatedStorage
+end
 
 local function loadMeta(userId)
 	local key = tostring(userId)
@@ -98,13 +115,30 @@ saveEvt.OnServerEvent:Connect(function(plr, runStats)
 	if not meta then meta = loadMeta(plr.UserId); cache[plr.UserId] = meta end
 
 	meta.totalRuns = (meta.totalRuns or 0) + 1
+	local runScore = tonumber(runStats.score) or 0
+	local prevBestScore = meta.bestScore or 0
 	meta.bestWave = math.max(meta.bestWave or 0, tonumber(runStats.wave) or 0)
-	meta.bestScore = math.max(meta.bestScore or 0, tonumber(runStats.score) or 0)
+	meta.bestScore = math.max(prevBestScore, runScore)
 	meta.maxCombo = math.max(meta.maxCombo or 0, tonumber(runStats.maxCombo) or 0)
 	meta.bossKills = (meta.bossKills or 0) + (tonumber(runStats.bossKills) or 0)
-	meta.xp = (meta.xp or 0) + math.floor((tonumber(runStats.score) or 0) / 100)
+	meta.xp = (meta.xp or 0) + math.floor(runScore / 100)
 	if tonumber(runStats.ascension) then
 		meta.maxAscReached = math.max(meta.maxAscReached or 0, tonumber(runStats.ascension))
+	end
+
+	-- Wave 13: write to leaderboards. Alltime ratchets on personal best;
+	-- daily writes whenever today's score beats today's personal best.
+	if meta.bestScore > prevBestScore and meta.bestScore > 0 then
+		pcall(function() LB_ALLTIME:SetAsync(plr.UserId, meta.bestScore) end)
+	end
+	local today = todayKey()
+	meta.dailyBest = meta.dailyBest or { date = "", score = 0 }
+	if meta.dailyBest.date ~= today then
+		meta.dailyBest = { date = today, score = 0 }
+	end
+	if runScore > meta.dailyBest.score then
+		meta.dailyBest.score = runScore
+		pcall(function() lbDailyStore(today):SetAsync(plr.UserId, runScore) end)
 	end
 
 	-- Wave 10: check + grant achievements (server-authoritative XP)
@@ -149,5 +183,52 @@ skillUpEvt.OnServerEvent:Connect(function(plr, skillId)
 	print(string.format("[TFS_META] %s upgraded %s to rank %d (-%d SP, %d remaining)",
 		plr.Name, skill.name, rank + 1, cost, meta.xp))
 end)
+
+-- Wave 13: leaderboard query handler with per-mode caching (30s)
+local lbCache = {}
+local nameCache = {}
+
+local function resolveName(userId)
+	if nameCache[userId] then return nameCache[userId] end
+	local ok, name = pcall(function() return Players:GetNameFromUserIdAsync(userId) end)
+	local resolved = (ok and name) or ("user_" .. tostring(userId))
+	nameCache[userId] = resolved
+	return resolved
+end
+
+local function fetchLB(mode)
+	local cached = lbCache[mode]
+	if cached and (os.time() - cached.fetchedAt) < 30 then
+		return cached.entries
+	end
+	local store = (mode == "daily") and lbDailyStore() or LB_ALLTIME
+	local entries = {}
+	local ok, pages = pcall(function() return store:GetSortedAsync(false, 100) end)
+	if ok and pages then
+		local page = pages:GetCurrentPage()
+		for rank, e in ipairs(page) do
+			local userId = tonumber(e.key)
+			table.insert(entries, {
+				rank = rank,
+				userId = userId,
+				name = userId and resolveName(userId) or e.key,
+				score = e.value,
+			})
+		end
+	end
+	lbCache[mode] = { fetchedAt = os.time(), entries = entries }
+	return entries
+end
+
+lbQuery.OnServerInvoke = function(plr, mode)
+	if mode ~= "alltime" and mode ~= "daily" then mode = "alltime" end
+	local entries = fetchLB(mode)
+	-- Find caller's rank within the entries (if present)
+	local yourRank = nil
+	for _, e in ipairs(entries) do
+		if e.userId == plr.UserId then yourRank = e.rank; break end
+	end
+	return { mode = mode, entries = entries, yourUserId = plr.UserId, yourRank = yourRank }
+end
 
 print("[TFS_TILE] Meta save server initialized")

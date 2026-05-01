@@ -81,7 +81,7 @@ local comboVal = makeStat("MAX COMBO", "x1", 50)
 local btn = Instance.new("TextButton")
 btn.Name = "RunAgain"
 btn.Size = UDim2.new(0, 200, 0, 44)
-btn.Position = UDim2.new(0.5, -100, 0.6, 0)
+btn.Position = UDim2.new(0.5, -210, 0.6, 0)  -- Wave 13: shifted left for LEADERBOARD button
 btn.BackgroundColor3 = Color3.fromRGB(5, 5, 16)
 btn.BackgroundTransparency = 0.3
 btn.Text = "RUN AGAIN"
@@ -98,6 +98,24 @@ btnStroke.Parent = btn
 local btnCorner = Instance.new("UICorner")
 btnCorner.CornerRadius = UDim.new(0, 4)
 btnCorner.Parent = btn
+
+-- Wave 13: LEADERBOARD button
+local lbBtn = Instance.new("TextButton")
+lbBtn.Name = "Leaderboard"
+lbBtn.Size = UDim2.new(0, 200, 0, 44)
+lbBtn.Position = UDim2.new(0.5, 10, 0.6, 0)
+lbBtn.BackgroundColor3 = Color3.fromRGB(5, 5, 16)
+lbBtn.BackgroundTransparency = 0.3
+lbBtn.Text = "LEADERBOARD"
+lbBtn.TextColor3 = Color3.fromRGB(255, 216, 107)
+lbBtn.Font = Enum.Font.Code
+lbBtn.TextSize = 16
+lbBtn.Parent = bg
+local lbStroke = Instance.new("UIStroke"); lbStroke.Color = Color3.fromRGB(255, 216, 107); lbStroke.Thickness = 2; lbStroke.Parent = lbBtn
+local lbCorner = Instance.new("UICorner"); lbCorner.CornerRadius = UDim.new(0, 4); lbCorner.Parent = lbBtn
+lbBtn.MouseButton1Click:Connect(function()
+	if _G.TFS_LEADERBOARD then _G.TFS_LEADERBOARD.show("alltime") end
+end)
 
 -- RUN AGAIN logic
 btn.MouseButton1Click:Connect(function()
