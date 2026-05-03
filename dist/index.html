@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#05050c">
+<meta name="theme-color" content="#050007">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,8 +17,8 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     height: 100%;
-    background: #05050c;
-    color: #e8e8f0;
+    background: #050007;
+    color: #F5F0E8;
     font-family: 'Courier New', monospace;
     overflow: hidden;
     display: flex;
@@ -39,13 +39,13 @@
     position: relative;
     width: 800px;
     height: 600px;
-    /* Layered glow — soft outer halo + tighter inner rim, both visible at any scale */
+    /* Cathedral halo — outer gold radiance + inner purple rim. Brand-locked. */
     box-shadow:
-      0 0 180px rgba(120, 200, 255, 0.28),
-      0 0 80px rgba(120, 200, 255, 0.22),
-      0 0 24px rgba(160, 220, 255, 0.18);
-    border: 2px solid #2a2a4a;
-    background: #050510;
+      0 0 180px rgba(212, 175, 55, 0.28),
+      0 0 80px rgba(212, 175, 55, 0.22),
+      0 0 24px rgba(139, 63, 196, 0.20);
+    border: 2px solid #3a2055;
+    background: #050007;
   }
   canvas { display: block; image-rendering: pixelated; }
 
@@ -56,16 +56,16 @@
     justify-content: space-between;
     align-items: flex-start;
     font-size: 14px;
-    text-shadow: 0 0 6px #000;
+    text-shadow: 0 0 6px #050007;
     pointer-events: none;
     z-index: 2;
   }
   .hud-group { display: flex; flex-direction: column; gap: 2px; }
   .hud-label { color: #888; font-size: 10px; letter-spacing: 2px; }
-  .hud-value { font-size: 18px; color: #e8e8f0; }
+  .hud-value { font-size: 18px; color: #F5F0E8; }
   .hud-center { text-align: center; }
-  #wave { color: #7ae6ff; font-size: 22px; letter-spacing: 3px; }
-  #combo { color: #ffd86b; font-size: 16px; }
+  #wave { color: #D4AF37; font-size: 22px; letter-spacing: 3px; }
+  #combo { color: #D4AF37; font-size: 16px; }
   #combo.big { font-size: 26px; animation: pop 0.3s ease; }
   @keyframes pop { 0% { transform: scale(0.7); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
@@ -74,11 +74,11 @@
     bottom: 32px; left: 50%; transform: translateX(-50%);
     width: 140px; height: 8px;
     background: rgba(60, 60, 100, 0.5);
-    border: 1px solid #4a4a7a;
+    border: 1px solid #5B1A8A;
     z-index: 2;
     pointer-events: none;
   }
-  #dashFill { height: 100%; background: linear-gradient(90deg, #7ae6ff, #b6ff6b); transition: width 0.05s; }
+  #dashFill { height: 100%; background: linear-gradient(90deg, #D4AF37, #8B3FC4); transition: width 0.05s; }
   #dashLabel {
     position: absolute;
     bottom: 44px; left: 50%; transform: translateX(-50%);
@@ -97,11 +97,11 @@
     color: #888;
     z-index: 2;
     pointer-events: none;
-    border-top: 1px solid #2a2a4a;
+    border-top: 1px solid #3a2055;
     flex-wrap: wrap;
     gap: 4px;
   }
-  #metaBar .hot { color: #ffd86b; }
+  #metaBar .hot { color: #D4AF37; }
 
   .overlay {
     position: absolute;
@@ -122,48 +122,48 @@
     font-size: 44px;
     letter-spacing: 6px;
     margin-bottom: 8px;
-    color: #7ae6ff;
-    text-shadow: 0 0 20px #7ae6ff;
+    color: #D4AF37;
+    text-shadow: 0 0 20px #D4AF37;
   }
-  h2 { font-size: 22px; letter-spacing: 3px; margin-bottom: 12px; color: #e8e8f0; }
+  h2 { font-size: 22px; letter-spacing: 3px; margin-bottom: 12px; color: #F5F0E8; }
   .subtitle { color: #888; letter-spacing: 4px; font-size: 12px; margin-bottom: 16px; }
   p { margin: 4px 0; font-size: 13px; line-height: 1.6; color: #bbb; }
   .stats { display: flex; gap: 30px; margin: 12px 0; flex-wrap: wrap; justify-content: center; }
   .stat { display: flex; flex-direction: column; align-items: center; }
-  .stat-val { font-size: 24px; color: #ffd86b; }
+  .stat-val { font-size: 24px; color: #D4AF37; }
   .stat-lbl { font-size: 10px; color: #888; letter-spacing: 2px; margin-top: 4px; }
   button {
     margin: 6px;
     padding: 12px 26px;
     background: transparent;
-    color: #7ae6ff;
-    border: 2px solid #7ae6ff;
+    color: #D4AF37;
+    border: 2px solid #D4AF37;
     font-family: inherit;
     font-size: 14px;
     letter-spacing: 3px;
     cursor: pointer;
     transition: all 0.15s;
   }
-  button:hover { background: #7ae6ff; color: #0a0a14; box-shadow: 0 0 24px #7ae6ff; }
+  button:hover { background: #D4AF37; color: #050007; box-shadow: 0 0 24px #D4AF37; }
   button.small { padding: 8px 16px; font-size: 12px; letter-spacing: 2px; }
   button.secondary { color: #bbb; border-color: #555; }
-  button.secondary:hover { background: #bbb; color: #0a0a14; box-shadow: 0 0 16px #bbb; }
-  button.gold { color: #ffd86b; border-color: #ffd86b; }
-  button.gold:hover { background: #ffd86b; color: #0a0a14; box-shadow: 0 0 24px #ffd86b; }
+  button.secondary:hover { background: #bbb; color: #050007; box-shadow: 0 0 16px #bbb; }
+  button.gold { color: #D4AF37; border-color: #D4AF37; }
+  button.gold:hover { background: #D4AF37; color: #050007; box-shadow: 0 0 24px #D4AF37; }
   button:disabled { color: #555; border-color: #333; cursor: not-allowed; }
 
-  .lose h1 { color: #ff6b6b; text-shadow: 0 0 20px #ff6b6b; }
+  .lose h1 { color: #c0001a; text-shadow: 0 0 20px #c0001a; }
   .keys-hint { display: inline-block; padding: 2px 8px; border: 1px solid #555; border-radius: 3px; margin: 0 2px; color: #ccc; }
 
   .xpBar {
     width: 280px; height: 10px;
     background: rgba(60, 60, 100, 0.4);
-    border: 1px solid #4a4a7a;
+    border: 1px solid #5B1A8A;
     margin-top: 10px;
     position: relative;
     max-width: 80%;
   }
-  .xpFill { height: 100%; background: linear-gradient(90deg, #b6ff6b, #7ae6ff); transition: width 0.6s; }
+  .xpFill { height: 100%; background: linear-gradient(90deg, #8B3FC4, #D4AF37); transition: width 0.6s; }
   .xpText { font-size: 10px; color: #888; letter-spacing: 2px; margin-top: 4px; }
 
   .flash-banner {
@@ -172,8 +172,8 @@
     transform: translate(-50%, -50%);
     font-size: 36px;
     letter-spacing: 8px;
-    color: #7ae6ff;
-    text-shadow: 0 0 20px #7ae6ff;
+    color: #D4AF37;
+    text-shadow: 0 0 20px #D4AF37;
     pointer-events: none;
     z-index: 2;
     opacity: 0;
@@ -192,7 +192,7 @@
     position: absolute;
     top: 80px; right: 16px;
     background: linear-gradient(180deg, rgba(30,30,50,0.95), rgba(10,10,24,0.98));
-    border: 2px solid #ffd86b;
+    border: 2px solid #D4AF37;
     padding: 10px 14px;
     min-width: 240px;
     z-index: 4;
@@ -201,12 +201,12 @@
   }
   @keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
   @keyframes slideOut { to { transform: translateX(110%); opacity: 0; } }
-  .ach-toast .ach-label { font-size: 10px; color: #ffd86b; letter-spacing: 2px; }
-  .ach-toast .ach-name { font-size: 15px; color: #fff; letter-spacing: 1px; margin: 2px 0; }
+  .ach-toast .ach-label { font-size: 10px; color: #D4AF37; letter-spacing: 2px; }
+  .ach-toast .ach-name { font-size: 15px; color: #F5F0E8; letter-spacing: 1px; margin: 2px 0; }
   .ach-toast .ach-desc { font-size: 11px; color: #bbb; }
-  .ach-toast .ach-xp { font-size: 10px; color: #b6ff6b; margin-top: 4px; }
+  .ach-toast .ach-xp { font-size: 10px; color: #8B3FC4; margin-top: 4px; }
 
-  #cardScreen h2 { color: #ffd86b; text-shadow: 0 0 12px #ffd86b; }
+  #cardScreen h2 { color: #D4AF37; text-shadow: 0 0 12px #D4AF37; }
   .cards { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
   .card {
     width: 180px; height: 250px;
@@ -222,23 +222,23 @@
   }
   .card:hover, .card.touched { transform: translateY(-8px) scale(1.03); }
   .card .rarity { font-size: 9px; letter-spacing: 3px; color: #888; margin-bottom: 6px; }
-  .card .name { font-size: 15px; letter-spacing: 2px; color: #fff; margin-bottom: 6px; text-align: center; }
+  .card .name { font-size: 15px; letter-spacing: 2px; color: #F5F0E8; margin-bottom: 6px; text-align: center; }
   .card .icon { font-size: 40px; margin: 8px 0; }
   .card .desc { font-size: 11px; color: #ccc; line-height: 1.5; text-align: center; }
   .card.common { border-color: #888; }
   .card.common:hover { box-shadow: 0 0 24px #888; border-color: #ccc; }
-  .card.rare { border-color: #7ae6ff; }
-  .card.rare:hover { box-shadow: 0 0 30px #7ae6ff; }
-  .card.rare .rarity { color: #7ae6ff; }
-  .card.epic { border-color: #ffd86b; }
-  .card.epic:hover { box-shadow: 0 0 34px #ffd86b; }
-  .card.epic .rarity { color: #ffd86b; }
-  .card.curse { border-color: #ff6bd4; }
-  .card.curse:hover { box-shadow: 0 0 30px #ff6bd4; }
-  .card.curse .rarity { color: #ff6bd4; }
-  .card.legendary { border-color: #ff6b6b; }
-  .card.legendary:hover { box-shadow: 0 0 34px #ff6b6b; }
-  .card.legendary .rarity { color: #ff6b6b; }
+  .card.rare { border-color: #D4AF37; }
+  .card.rare:hover { box-shadow: 0 0 30px #D4AF37; }
+  .card.rare .rarity { color: #D4AF37; }
+  .card.epic { border-color: #D4AF37; }
+  .card.epic:hover { box-shadow: 0 0 34px #D4AF37; }
+  .card.epic .rarity { color: #D4AF37; }
+  .card.curse { border-color: #8B3FC4; }
+  .card.curse:hover { box-shadow: 0 0 30px #8B3FC4; }
+  .card.curse .rarity { color: #8B3FC4; }
+  .card.legendary { border-color: #c0001a; }
+  .card.legendary:hover { box-shadow: 0 0 34px #c0001a; }
+  .card.legendary .rarity { color: #c0001a; }
 
   #skillScreen .skill-grid {
     display: grid;
@@ -256,47 +256,47 @@
     transition: all 0.15s;
     text-align: left;
   }
-  .skill-node .sn-name { font-size: 13px; color: #fff; letter-spacing: 1px; margin-bottom: 4px; }
-  .skill-node .sn-cost { font-size: 10px; color: #ffd86b; margin-top: 6px; letter-spacing: 1px; }
-  .skill-node .sn-rank { font-size: 10px; color: #7ae6ff; margin-top: 2px; }
-  .skill-node:hover { border-color: #7ae6ff; transform: translateY(-2px); }
-  .skill-node.maxed { border-color: #b6ff6b; background: rgba(30,50,20,0.6); }
-  .skill-node.maxed .sn-cost { color: #b6ff6b; }
+  .skill-node .sn-name { font-size: 13px; color: #F5F0E8; letter-spacing: 1px; margin-bottom: 4px; }
+  .skill-node .sn-cost { font-size: 10px; color: #D4AF37; margin-top: 6px; letter-spacing: 1px; }
+  .skill-node .sn-rank { font-size: 10px; color: #D4AF37; margin-top: 2px; }
+  .skill-node:hover { border-color: #D4AF37; transform: translateY(-2px); }
+  .skill-node.maxed { border-color: #8B3FC4; background: rgba(30,50,20,0.6); }
+  .skill-node.maxed .sn-cost { color: #8B3FC4; }
   .skill-node.cant { opacity: 0.4; cursor: not-allowed; }
   .skill-node.cant:hover { border-color: #444; transform: none; }
 
-  .sp-display { color: #ffd86b; font-size: 16px; letter-spacing: 2px; margin: 6px 0; }
+  .sp-display { color: #D4AF37; font-size: 16px; letter-spacing: 2px; margin: 6px 0; }
 
   .toggle {
     display: inline-flex; align-items: center; gap: 8px;
     margin: 6px 0; padding: 8px 14px;
-    border: 1px solid #4a4a7a; cursor: pointer;
+    border: 1px solid #5B1A8A; cursor: pointer;
     font-size: 12px; letter-spacing: 2px;
     transition: all 0.15s;
     color: #bbb;
   }
-  .toggle.active { border-color: #ffd86b; color: #ffd86b; box-shadow: 0 0 12px rgba(255,216,107,0.3); }
+  .toggle.active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 12px rgba(255,216,107,0.3); }
   .toggle .dot { width: 10px; height: 10px; border: 1px solid #888; border-radius: 50%; }
-  .toggle.active .dot { background: #ffd86b; border-color: #ffd86b; }
+  .toggle.active .dot { background: #D4AF37; border-color: #D4AF37; }
 
   .fragment-info { font-size: 11px; color: #888; margin-top: 8px; letter-spacing: 1px; }
-  .fragment-info .f-unlocked { color: #b6ff6b; }
+  .fragment-info .f-unlocked { color: #8B3FC4; }
 
   .ach-grid { display: grid; grid-template-columns: repeat(3, 210px); gap: 8px; margin-top: 10px; }
   .ach-item { background: rgba(20,20,40,0.7); border: 1px solid #333; padding: 8px 10px; font-size: 11px; color: #888; text-align: left; }
-  .ach-item.done { background: rgba(40,50,20,0.6); border-color: #b6ff6b; color: #ddd; }
-  .ach-item .ach-n { font-size: 12px; color: #fff; letter-spacing: 1px; }
-  .ach-item.done .ach-n { color: #b6ff6b; }
+  .ach-item.done { background: rgba(40,50,20,0.6); border-color: #8B3FC4; color: #ddd; }
+  .ach-item .ach-n { font-size: 12px; color: #F5F0E8; letter-spacing: 1px; }
+  .ach-item.done .ach-n { color: #8B3FC4; }
   .ach-item .ach-d { font-size: 10px; color: #888; margin-top: 2px; }
-  .ach-item .ach-p { font-size: 10px; color: #ffd86b; margin-top: 4px; letter-spacing: 1px; }
+  .ach-item .ach-p { font-size: 10px; color: #D4AF37; margin-top: 4px; letter-spacing: 1px; }
 
   /* Creator (Phase 14) */
   .creator-tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 10px; }
   .creator-tab {
-    padding: 6px 14px; border: 1px solid #4a4a7a; cursor: pointer;
+    padding: 6px 14px; border: 1px solid #5B1A8A; cursor: pointer;
     font-size: 12px; letter-spacing: 2px; color: #bbb; transition: all 0.15s;
   }
-  .creator-tab.active { border-color: #ffd86b; color: #ffd86b; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
+  .creator-tab.active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
   .creator-panel { display: none; max-width: 640px; width: 100%; }
   .creator-panel.active { display: block; }
   .creator-hint { font-size: 11px; color: #888; letter-spacing: 1px; margin: 4px 0 8px; text-align: center; }
@@ -305,8 +305,8 @@
     width: 100%;
     padding: 8px 10px;
     background: rgba(20,20,40,0.8);
-    border: 1px solid #4a4a7a;
-    color: #7ae6ff;
+    border: 1px solid #5B1A8A;
+    color: #D4AF37;
     font-family: inherit;
     font-size: 11px;
     letter-spacing: 1px;
@@ -327,15 +327,15 @@
   }
   .card-pick-btn:hover { color: #ccc; border-color: #bbb; }
   .card-pick-btn.picked {
-    border-color: #ffd86b;
-    color: #ffd86b;
+    border-color: #D4AF37;
+    color: #D4AF37;
     background: rgba(60,45,10,0.6);
     box-shadow: 0 0 8px rgba(255,216,107,0.25);
   }
   .card-pick-btn.locked { opacity: 0.3; cursor: not-allowed; }
   .sprite-drop {
     width: 200px; height: 200px;
-    border: 2px dashed #4a4a7a;
+    border: 2px dashed #5B1A8A;
     display: flex; align-items: center; justify-content: center;
     color: #888;
     font-size: 11px;
@@ -346,8 +346,8 @@
     position: relative;
     transition: border-color 0.15s;
   }
-  .sprite-drop:hover { border-color: #7ae6ff; color: #bbb; }
-  .sprite-drop.dragover { border-color: #ffd86b; background: rgba(40,30,10,0.4); }
+  .sprite-drop:hover { border-color: #D4AF37; color: #bbb; }
+  .sprite-drop.dragover { border-color: #D4AF37; background: rgba(40,30,10,0.4); }
   .sprite-drop img { max-width: 160px; max-height: 160px; image-rendering: pixelated; }
 
   /* Settings (Phase 16) */
@@ -364,24 +364,24 @@
     color: #bbb;
   }
   .settings-row label { color: #aaa; letter-spacing: 2px; text-align: left; }
-  .settings-row input[type=range] { width: 100%; accent-color: #7ae6ff; }
+  .settings-row input[type=range] { width: 100%; accent-color: #D4AF37; }
   .settings-row .opts { display: flex; gap: 4px; flex-wrap: wrap; }
   .settings-row .opts button {
     margin: 0; padding: 5px 10px; font-size: 11px; letter-spacing: 1px;
     color: #888; border-color: #555; background: transparent; cursor: pointer;
     transition: all 0.12s;
   }
-  .settings-row .opts button.active { color: #7ae6ff; border-color: #7ae6ff; box-shadow: 0 0 8px rgba(122,230,255,0.25); }
+  .settings-row .opts button.active { color: #D4AF37; border-color: #D4AF37; box-shadow: 0 0 8px rgba(122,230,255,0.25); }
   .settings-row .val { color: #ddd; min-width: 40px; text-align: right; font-size: 11px; }
   .settings-hint { font-size: 10px; color: #666; margin-top: 4px; letter-spacing: 1px; text-align: center; }
 
   /* Codex */
   .codex-tabs { display: flex; gap: 10px; margin-bottom: 10px; justify-content: center; }
   .codex-tab {
-    padding: 6px 14px; border: 1px solid #4a4a7a; cursor: pointer;
+    padding: 6px 14px; border: 1px solid #5B1A8A; cursor: pointer;
     font-size: 12px; letter-spacing: 2px; color: #bbb; transition: all 0.15s;
   }
-  .codex-tab.active { border-color: #d4c3ff; color: #d4c3ff; box-shadow: 0 0 10px rgba(212,195,255,0.3); }
+  .codex-tab.active { border-color: #5B1A8A; color: #5B1A8A; box-shadow: 0 0 10px rgba(212,195,255,0.3); }
   .codex-list { display: flex; flex-direction: column; gap: 6px; max-width: 640px; width: 100%; margin-top: 6px; max-height: 380px; overflow-y: auto; }
   .codex-section { margin: 6px 0 2px; font-size: 10px; letter-spacing: 3px; color: #888; }
   .codex-entry {
@@ -392,19 +392,19 @@
     color: #bbb;
     text-align: left;
   }
-  .codex-entry.found { border-left-color: #d4c3ff; color: #ddd; }
-  .codex-entry.found .c-text { color: #fff; font-style: italic; }
-  .codex-entry .c-name { font-size: 13px; color: #fff; letter-spacing: 1px; margin-bottom: 2px; }
-  .codex-entry.boss .c-name { color: #ff8bd4; }
-  .codex-entry.boss.found .c-name { color: #ff6bd4; text-shadow: 0 0 8px rgba(255,107,212,0.4); }
+  .codex-entry.found { border-left-color: #5B1A8A; color: #ddd; }
+  .codex-entry.found .c-text { color: #F5F0E8; font-style: italic; }
+  .codex-entry .c-name { font-size: 13px; color: #F5F0E8; letter-spacing: 1px; margin-bottom: 2px; }
+  .codex-entry.boss .c-name { color: #8B3FC4; }
+  .codex-entry.boss.found .c-name { color: #8B3FC4; text-shadow: 0 0 8px rgba(255,107,212,0.4); }
   .codex-entry .c-lore { font-size: 11px; color: #aaa; margin-top: 4px; font-style: italic; }
   .codex-entry .c-mask { color: #555; letter-spacing: 6px; }
   .codex-status { font-size: 11px; color: #888; margin: 4px 0; letter-spacing: 1px; }
 
   /* Leaderboard */
   .lb-tabs { display: flex; gap: 10px; margin-bottom: 8px; justify-content: center; }
-  .lb-tab { padding: 6px 14px; border: 1px solid #4a4a7a; cursor: pointer; font-size: 12px; letter-spacing: 2px; color: #bbb; transition: all 0.15s; }
-  .lb-tab.active { border-color: #ffd86b; color: #ffd86b; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
+  .lb-tab { padding: 6px 14px; border: 1px solid #5B1A8A; cursor: pointer; font-size: 12px; letter-spacing: 2px; color: #bbb; transition: all 0.15s; }
+  .lb-tab.active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
   .lb-list { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; max-width: 580px; width: 100%; max-height: 340px; overflow-y: auto; }
   .lb-row {
     display: grid;
@@ -416,10 +416,10 @@
     font-size: 11px; color: #bbb; letter-spacing: 1px;
     align-items: center;
   }
-  .lb-row.self { border-left-color: #7ae6ff; background: rgba(10,30,50,0.7); color: #fff; }
-  .lb-row.top1 { border-left-color: #ffd86b; background: rgba(60,45,10,0.5); }
+  .lb-row.self { border-left-color: #D4AF37; background: rgba(10,30,50,0.7); color: #F5F0E8; }
+  .lb-row.top1 { border-left-color: #D4AF37; background: rgba(60,45,10,0.5); }
   .lb-row.top2 { border-left-color: #ccc; }
-  .lb-row.top3 { border-left-color: #c18b4d; }
+  .lb-row.top3 { border-left-color: #D4AF37; }
   .lb-row .lb-name { color: #ddd; }
   .lb-row .lb-char { color: #888; font-size: 10px; }
   .lb-status { font-size: 11px; color: #888; margin-top: 8px; letter-spacing: 1px; }
@@ -427,48 +427,48 @@
   /* Submit run inline form */
   .submit-form { display: inline-flex; gap: 6px; align-items: center; margin: 6px 0; }
   .submit-form input {
-    padding: 8px 12px; background: rgba(20,20,40,0.8); border: 1px solid #4a4a7a;
-    color: #e8e8f0; font-family: inherit; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    padding: 8px 12px; background: rgba(20,20,40,0.8); border: 1px solid #5B1A8A;
+    color: #F5F0E8; font-family: inherit; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
     max-width: 180px;
   }
-  .submit-form input:focus { outline: none; border-color: #7ae6ff; box-shadow: 0 0 10px rgba(122,230,255,0.3); }
+  .submit-form input:focus { outline: none; border-color: #D4AF37; box-shadow: 0 0 10px rgba(122,230,255,0.3); }
   .rank-display {
     display: inline-block;
     padding: 6px 14px;
-    border: 1px solid #ffd86b;
+    border: 1px solid #D4AF37;
     background: rgba(60,45,10,0.4);
-    color: #ffd86b;
+    color: #D4AF37;
     margin: 8px 0;
     font-size: 12px; letter-spacing: 2px;
   }
 
   .history-list { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; max-width: 520px; width: 100%; }
   .history-row { display: grid; grid-template-columns: 30px 80px 80px 80px 100px; gap: 10px; padding: 6px 10px; background: rgba(20,20,40,0.6); border-left: 2px solid #444; font-size: 11px; color: #bbb; letter-spacing: 1px; }
-  .history-row.best { border-left-color: #ffd86b; background: rgba(40,30,10,0.6); }
-  .history-row.daily { border-left-color: #ff6bd4; }
+  .history-row.best { border-left-color: #D4AF37; background: rgba(40,30,10,0.6); }
+  .history-row.daily { border-left-color: #8B3FC4; }
   .history-row span.l { color: #666; font-size: 9px; }
 
-  #sharePreview { margin: 14px 0; border: 2px solid #7ae6ff; box-shadow: 0 0 24px rgba(122, 230, 255, 0.4); max-width: 100%; height: auto; }
+  #sharePreview { margin: 14px 0; border: 2px solid #D4AF37; box-shadow: 0 0 24px rgba(122, 230, 255, 0.4); max-width: 100%; height: auto; }
   .menu-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
   /* Streak + weekly modifier pills on title */
   .title-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
   .pill {
     padding: 6px 14px;
-    border: 1px solid #4a4a7a;
+    border: 1px solid #5B1A8A;
     background: rgba(20,20,40,0.6);
     font-size: 11px; letter-spacing: 2px;
     color: #bbb;
   }
-  .pill.hot { border-color: #ff8b4d; color: #ffb68b; }
-  .pill.gold { border-color: #ffd86b; color: #ffd86b; box-shadow: 0 0 10px rgba(255,216,107,0.25); }
-  .pill.weekly { border-color: #7ae6ff; color: #7ae6ff; }
-  .pill .pill-v { color: #fff; font-weight: bold; }
+  .pill.hot { border-color: #D4AF37; color: #D4AF37; }
+  .pill.gold { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(255,216,107,0.25); }
+  .pill.weekly { border-color: #D4AF37; color: #D4AF37; }
+  .pill .pill-v { color: #F5F0E8; font-weight: bold; }
 
   .next-goal {
     display: inline-block;
     padding: 8px 14px;
-    border-left: 3px solid #b6ff6b;
+    border-left: 3px solid #8B3FC4;
     background: rgba(20,30,15,0.5);
     margin: 8px 0;
     font-size: 11px;
@@ -490,45 +490,45 @@
     color: #888;
     letter-spacing: 1px;
   }
-  .char-card:hover { transform: translateY(-3px); border-color: #7ae6ff; }
-  .char-card.selected { border-color: #7ae6ff; background: rgba(30,40,60,0.9); box-shadow: 0 0 16px rgba(122,230,255,0.3); color: #ddd; }
+  .char-card:hover { transform: translateY(-3px); border-color: #D4AF37; }
+  .char-card.selected { border-color: #D4AF37; background: rgba(30,40,60,0.9); box-shadow: 0 0 16px rgba(122,230,255,0.3); color: #ddd; }
   .char-card.locked { opacity: 0.4; cursor: not-allowed; }
   .char-card.locked:hover { transform: none; border-color: #444; }
-  .char-card .c-icon { font-size: 34px; margin: 4px 0; color: #7ae6ff; }
-  .char-card .c-name { font-size: 13px; color: #fff; letter-spacing: 2px; margin-bottom: 2px; }
+  .char-card .c-icon { font-size: 34px; margin: 4px 0; color: #D4AF37; }
+  .char-card .c-name { font-size: 13px; color: #F5F0E8; letter-spacing: 2px; margin-bottom: 2px; }
   .char-card .c-desc { font-size: 10px; line-height: 1.4; color: #aaa; margin-top: 4px; }
-  .char-card .c-lock { color: #ff8b4d; font-size: 9px; margin-top: 4px; letter-spacing: 1px; }
+  .char-card .c-lock { color: #D4AF37; font-size: 9px; margin-top: 4px; letter-spacing: 1px; }
 
   /* Ascension bar */
   .asc-bar {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 6px 14px;
     background: rgba(60, 20, 60, 0.4);
-    border: 1px solid #ff6bd4;
+    border: 1px solid #8B3FC4;
     margin: 6px 0;
-    color: #ff6bd4;
+    color: #8B3FC4;
     font-size: 12px; letter-spacing: 2px;
     box-shadow: 0 0 12px rgba(255, 107, 212, 0.2);
   }
   .asc-bar button {
     margin: 0; padding: 2px 10px;
-    border: 1px solid #ff6bd4; color: #ff6bd4;
+    border: 1px solid #8B3FC4; color: #8B3FC4;
     font-size: 12px; letter-spacing: 1px;
     background: transparent;
     cursor: pointer;
   }
-  .asc-bar button:hover { background: #ff6bd4; color: #0a0a14; }
+  .asc-bar button:hover { background: #8B3FC4; color: #050007; }
   .asc-bar button:disabled { opacity: 0.3; cursor: not-allowed; }
-  .asc-bar button:disabled:hover { background: transparent; color: #ff6bd4; }
-  .asc-bar .asc-lv { color: #fff; font-weight: bold; }
-  .asc-bar .asc-desc { color: #ffb3e6; font-size: 10px; letter-spacing: 1px; }
+  .asc-bar button:disabled:hover { background: transparent; color: #8B3FC4; }
+  .asc-bar .asc-lv { color: #F5F0E8; font-weight: bold; }
+  .asc-bar .asc-desc { color: #8B3FC4; font-size: 10px; letter-spacing: 1px; }
 
   /* Card mastery star on draft cards */
   .card .mastery {
     position: absolute; top: 6px; right: 8px;
-    font-size: 9px; color: #ffd86b; letter-spacing: 1px;
+    font-size: 9px; color: #D4AF37; letter-spacing: 1px;
   }
-  .card .mastery.m-10 { color: #b6ff6b; text-shadow: 0 0 4px #b6ff6b; }
+  .card .mastery.m-10 { color: #8B3FC4; text-shadow: 0 0 4px #8B3FC4; }
 
   /* Mythology whisper — thin, fading caption when aspects shift */
   #whisper {
@@ -540,7 +540,7 @@
     opacity: 0;
     pointer-events: none;
     z-index: 2;
-    text-shadow: 0 0 12px #000, 0 0 24px currentColor;
+    text-shadow: 0 0 12px #050007, 0 0 24px currentColor;
     font-style: italic;
     white-space: nowrap;
     font-weight: 300;
@@ -557,24 +557,24 @@
   .mode-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .mode-pill {
     padding: 6px 14px;
-    border: 1px solid #4a4a7a;
+    border: 1px solid #5B1A8A;
     background: rgba(20,20,40,0.6);
     font-size: 11px; letter-spacing: 2px;
     color: #888;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .mode-pill:hover { color: #ccc; border-color: #7ae6ff; }
-  .mode-pill.active { border-color: #7ae6ff; color: #7ae6ff; box-shadow: 0 0 10px rgba(122,230,255,0.25); background: rgba(20,35,50,0.8); }
-  .mode-pill[data-mode="daily"].active { border-color: #ffd86b; color: #ffd86b; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
-  .mode-pill[data-mode="time"].active { border-color: #ff8b4d; color: #ff8b4d; box-shadow: 0 0 10px rgba(255,139,77,0.3); }
-  .mode-pill[data-mode="curse"].active { border-color: #ff6bd4; color: #ff6bd4; box-shadow: 0 0 12px rgba(255,107,212,0.35); }
-  .mode-pill[data-mode="blitz"].active { border-color: #ff4d4d; color: #ff4d4d; box-shadow: 0 0 12px rgba(255,77,77,0.35); }
-  .mode-pill[data-mode="pacifist"].active { border-color: #e8e8f0; color: #fff; box-shadow: 0 0 10px rgba(232,232,240,0.3); }
-  .mode-pill[data-mode="shadow"].active { border-color: #8a6bff; color: #8a6bff; box-shadow: 0 0 12px rgba(138,107,255,0.4); background: rgba(10,5,20,0.9); }
-  .mode-pill[data-mode="mirror"].active { border-color: #6bffd4; color: #6bffd4; box-shadow: 0 0 12px rgba(107,255,212,0.35); }
-  .mode-pill[data-mode="bossrush"].active { border-color: #c93050; color: #ff6b6b; box-shadow: 0 0 14px rgba(201,48,80,0.5); background: rgba(40,5,15,0.9); }
-  .mode-pill[data-mode="story"].active { border-color: #d4c3ff; color: #d4c3ff; box-shadow: 0 0 14px rgba(212,195,255,0.5); background: rgba(20,10,40,0.9); }
+  .mode-pill:hover { color: #ccc; border-color: #D4AF37; }
+  .mode-pill.active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(122,230,255,0.25); background: rgba(20,35,50,0.8); }
+  .mode-pill[data-mode="daily"].active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(255,216,107,0.3); }
+  .mode-pill[data-mode="time"].active { border-color: #D4AF37; color: #D4AF37; box-shadow: 0 0 10px rgba(255,139,77,0.3); }
+  .mode-pill[data-mode="curse"].active { border-color: #8B3FC4; color: #8B3FC4; box-shadow: 0 0 12px rgba(255,107,212,0.35); }
+  .mode-pill[data-mode="blitz"].active { border-color: #c0001a; color: #c0001a; box-shadow: 0 0 12px rgba(255,77,77,0.35); }
+  .mode-pill[data-mode="pacifist"].active { border-color: #F5F0E8; color: #F5F0E8; box-shadow: 0 0 10px rgba(232,232,240,0.3); }
+  .mode-pill[data-mode="shadow"].active { border-color: #5B1A8A; color: #5B1A8A; box-shadow: 0 0 12px rgba(138,107,255,0.4); background: rgba(10,5,20,0.9); }
+  .mode-pill[data-mode="mirror"].active { border-color: #8B3FC4; color: #8B3FC4; box-shadow: 0 0 12px rgba(107,255,212,0.35); }
+  .mode-pill[data-mode="bossrush"].active { border-color: #c0001a; color: #c0001a; box-shadow: 0 0 14px rgba(201,48,80,0.5); background: rgba(40,5,15,0.9); }
+  .mode-pill[data-mode="story"].active { border-color: #5B1A8A; color: #5B1A8A; box-shadow: 0 0 14px rgba(212,195,255,0.5); background: rgba(20,10,40,0.9); }
 
   /* Story narrative overlay */
   #storyNarrative {
@@ -592,8 +592,8 @@
   #storyNarrative .sn-title {
     font-size: 28px;
     letter-spacing: 8px;
-    color: #d4c3ff;
-    text-shadow: 0 0 20px #d4c3ff;
+    color: #5B1A8A;
+    text-shadow: 0 0 20px #5B1A8A;
     margin-bottom: 24px;
   }
   #storyNarrative .sn-text {
@@ -617,8 +617,8 @@
   #storyEnding .se-title {
     font-size: 36px;
     letter-spacing: 6px;
-    color: #ffd86b;
-    text-shadow: 0 0 24px #ffd86b;
+    color: #D4AF37;
+    text-shadow: 0 0 24px #D4AF37;
     margin-bottom: 12px;
   }
   #storyEnding .se-text {
@@ -643,12 +643,12 @@
     position: absolute;
     top: 44px; left: 50%; transform: translateX(-50%);
     font-size: 18px; letter-spacing: 4px;
-    color: #ff8b4d;
+    color: #D4AF37;
     z-index: 2;
-    text-shadow: 0 0 10px #ff8b4d, 0 0 4px #000;
+    text-shadow: 0 0 10px #D4AF37, 0 0 4px #050007;
     pointer-events: none;
   }
-  #timeLeft.low { color: #ff6b6b; text-shadow: 0 0 12px #ff6b6b; animation: pulseLow 0.6s ease infinite alternate; }
+  #timeLeft.low { color: #c0001a; text-shadow: 0 0 12px #c0001a; animation: pulseLow 0.6s ease infinite alternate; }
   @keyframes pulseLow { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.15); } }
 
   /* Aspect indicator pill near the wave counter */
@@ -658,12 +658,12 @@
     font-size: 10px; letter-spacing: 4px;
     color: #bbb;
     z-index: 2;
-    text-shadow: 0 0 6px #000;
+    text-shadow: 0 0 6px #050007;
     pointer-events: none;
     opacity: 0.8;
   }
-  .next-goal .ng-label { color: #b6ff6b; font-size: 10px; letter-spacing: 2px; }
-  .next-goal .ng-name { color: #fff; font-size: 13px; letter-spacing: 1px; margin: 3px 0; }
+  .next-goal .ng-label { color: #8B3FC4; font-size: 10px; letter-spacing: 2px; }
+  .next-goal .ng-name { color: #F5F0E8; font-size: 13px; letter-spacing: 1px; margin: 3px 0; }
 
   /* Touch controls */
   #joy {
@@ -683,7 +683,7 @@
     width: 50px; height: 50px;
     border-radius: 50%;
     background: rgba(122, 230, 255, 0.4);
-    border: 2px solid #7ae6ff;
+    border: 2px solid #D4AF37;
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
@@ -696,7 +696,7 @@
     border: 2px solid rgba(182, 255, 107, 0.4);
     z-index: 5;
     display: none;
-    color: #b6ff6b;
+    color: #8B3FC4;
     font-size: 12px;
     letter-spacing: 3px;
     align-items: center;
@@ -722,9 +722,9 @@
   /* Tutorial */
   .tut-arrow {
     position: absolute;
-    color: #ffd86b;
+    color: #D4AF37;
     font-size: 28px;
-    text-shadow: 0 0 10px #ffd86b;
+    text-shadow: 0 0 10px #D4AF37;
     pointer-events: none;
     z-index: 4;
     animation: bob 1s ease-in-out infinite alternate;
@@ -735,10 +735,10 @@
   }
   .tut-text {
     position: absolute;
-    color: #ffd86b;
+    color: #D4AF37;
     font-size: 14px;
     letter-spacing: 2px;
-    text-shadow: 0 0 8px #000;
+    text-shadow: 0 0 8px #050007;
     pointer-events: none;
     z-index: 4;
     text-align: center;
@@ -832,7 +832,7 @@
       <div class="mode-pill" data-mode="bossrush">BOSS RUSH</div>
       <div class="mode-pill" data-mode="story">STORY</div>
     </div>
-    <p id="dailyInfo" style="color:#ffd86b; font-size:11px; letter-spacing:1px;"></p>
+    <p id="dailyInfo" style="color:#D4AF37; font-size:11px; letter-spacing:1px;"></p>
 
     <div class="xpBar"><div class="xpFill" id="titleXpFill"></div></div>
     <div class="xpText">META LV <span id="titleLv">1</span> &mdash; <span id="titleXp">0</span> XP &mdash; <span id="titleSp">0</span> SP UNSPENT</div>
@@ -853,7 +853,7 @@
 
   <!-- Creator Tools (Phase 14) -->
   <div id="creatorScreen" class="overlay hidden">
-    <h2 style="color:#ffd86b;">CREATOR TOOLS</h2>
+    <h2 style="color:#D4AF37;">CREATOR TOOLS</h2>
     <div class="creator-tabs">
       <div class="creator-tab active" data-creator="seed" id="creatorTabSeed">SEED DESIGNER</div>
       <div class="creator-tab" data-creator="mods" id="creatorTabMods">MODIFIER PACK</div>
@@ -866,7 +866,7 @@
       <p class="creator-hint">COMPOSE A CUSTOM SHAREABLE RUN</p>
       <div class="settings-row">
         <label>SEED</label>
-        <input type="text" id="seedDesSeed" maxlength="48" placeholder="type anything" style="padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; letter-spacing:1px; flex:1;" />
+        <input type="text" id="seedDesSeed" maxlength="48" placeholder="type anything" style="padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #5B1A8A; color:#F5F0E8; font-family:inherit; font-size:11px; letter-spacing:1px; flex:1;" />
         <button id="seedDesRandom" class="small">RANDOM</button>
       </div>
       <div class="settings-row">
@@ -875,7 +875,7 @@
       </div>
       <div class="settings-row">
         <label>ASCENSION</label>
-        <input type="number" id="seedDesAsc" min="0" max="10" value="0" style="width: 80px; padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:12px;" />
+        <input type="number" id="seedDesAsc" min="0" max="10" value="0" style="width: 80px; padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #5B1A8A; color:#F5F0E8; font-family:inherit; font-size:12px;" />
       </div>
       <div class="settings-row">
         <label>MODE</label>
@@ -953,7 +953,7 @@
       <p class="creator-hint">OBS BROWSER SOURCE — LIVE STATS OVERLAY</p>
       <div class="settings-row">
         <label>PLAYER NAME</label>
-        <input type="text" id="streamPlayerName" maxlength="18" placeholder="YOUR NAME" style="padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; letter-spacing:1px; flex:1;" />
+        <input type="text" id="streamPlayerName" maxlength="18" placeholder="YOUR NAME" style="padding:6px 10px; background:rgba(20,20,40,0.8); border:1px solid #5B1A8A; color:#F5F0E8; font-family:inherit; font-size:11px; letter-spacing:1px; flex:1;" />
       </div>
       <p class="creator-hint">Use this URL as an OBS Browser Source (400×160, transparent). Updates every 5s while you play.</p>
       <textarea class="creator-url" id="streamOverlayUrl" readonly rows="2"></textarea>
@@ -1026,8 +1026,8 @@
     <div class="settings-row" style="flex-wrap:wrap; gap:6px;">
       <label>CLOUD SAVE</label>
       <div class="opts" id="setCloud" style="gap:6px; flex-wrap:wrap;">
-        <input id="cloudName" placeholder="NAME" maxlength="20" style="padding:6px 10px; background:#1a1a2e; border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; width:100px;" aria-label="Cloud save name" />
-        <input id="cloudPin" placeholder="PIN" type="password" maxlength="12" style="padding:6px 10px; background:#1a1a2e; border:1px solid #4a4a7a; color:#e8e8f0; font-family:inherit; font-size:11px; width:80px;" aria-label="Cloud save PIN" />
+        <input id="cloudName" placeholder="NAME" maxlength="20" style="padding:6px 10px; background:#050007; border:1px solid #5B1A8A; color:#F5F0E8; font-family:inherit; font-size:11px; width:100px;" aria-label="Cloud save name" />
+        <input id="cloudPin" placeholder="PIN" type="password" maxlength="12" style="padding:6px 10px; background:#050007; border:1px solid #5B1A8A; color:#F5F0E8; font-family:inherit; font-size:11px; width:80px;" aria-label="Cloud save PIN" />
         <button id="cloudUploadBtn" aria-label="Upload save to cloud">UPLOAD</button>
         <button id="cloudDownloadBtn" aria-label="Download save from cloud">DOWNLOAD</button>
       </div>
@@ -1047,7 +1047,7 @@
 
   <!-- Codex -->
   <div id="codexScreen" class="overlay hidden">
-    <h2 style="color:#d4c3ff;">CODEX</h2>
+    <h2 style="color:#5B1A8A;">CODEX</h2>
     <div class="codex-tabs">
       <div class="codex-tab active" data-codex="whispers" id="codexTabWhispers">WHISPERS</div>
       <div class="codex-tab" data-codex="bosses" id="codexTabBosses">BOSSES</div>
@@ -1068,7 +1068,7 @@
 
   <!-- Leaderboard -->
   <div id="lbScreen" class="overlay hidden">
-    <h2 style="color:#ffd86b;">LEADERBOARD</h2>
+    <h2 style="color:#D4AF37;">LEADERBOARD</h2>
     <div class="lb-tabs">
       <div class="lb-tab active" data-mode="daily" id="lbTabDaily">DAILY</div>
       <div class="lb-tab" data-mode="weekly" id="lbTabWeekly">WEEKLY</div>
@@ -1081,12 +1081,12 @@
 
   <!-- Tutorial welcome -->
   <div id="tutorialScreen" class="overlay hidden">
-    <h2 style="color:#ffd86b;">WELCOME</h2>
+    <h2 style="color:#D4AF37;">WELCOME</h2>
     <div class="subtitle">:: QUICK TUTORIAL ::</div>
-    <p style="max-width:480px;">The yellow squares are <span style="color:#ffd86b;">KEYS</span>. Collect every key in a wave to clear it.</p>
-    <p style="max-width:480px;">Red/orange/pink squares are <span style="color:#ff6b6b;">ENEMIES</span>. Don't touch them.</p>
-    <p style="max-width:480px;"><span style="color:#b6ff6b;">DASH</span> makes you invulnerable for a split second. Use it to cut through danger and hit bosses.</p>
-    <p style="max-width:480px;">Chain key pickups to build a <span style="color:#ffd86b;">COMBO</span> multiplier. Don't get hit — it resets.</p>
+    <p style="max-width:480px;">The yellow squares are <span style="color:#D4AF37;">KEYS</span>. Collect every key in a wave to clear it.</p>
+    <p style="max-width:480px;">Red/orange/pink squares are <span style="color:#c0001a;">ENEMIES</span>. Don't touch them.</p>
+    <p style="max-width:480px;"><span style="color:#8B3FC4;">DASH</span> makes you invulnerable for a split second. Use it to cut through danger and hit bosses.</p>
+    <p style="max-width:480px;">Chain key pickups to build a <span style="color:#D4AF37;">COMBO</span> multiplier. Don't get hit — it resets.</p>
     <p style="color:#888; margin-top:10px; font-size:11px;" id="tutControls"></p>
     <div class="menu-row" style="margin-top:14px;">
       <button id="tutStartBtn">START MY FIRST RUN</button>
@@ -1136,7 +1136,7 @@
       <button id="shareCopyBtn" class="small">COPY</button>
       <button id="shareCloseBtn" class="secondary small">BACK</button>
     </div>
-    <p id="shareStatus" style="color:#b6ff6b; font-size:11px; margin-top:8px;"></p>
+    <p id="shareStatus" style="color:#8B3FC4; font-size:11px; margin-top:8px;"></p>
   </div>
 
   <!-- Lose screen -->
@@ -1149,7 +1149,7 @@
       <div class="stat"><div class="stat-val" id="loseCombo">0</div><div class="stat-lbl">MAX COMBO</div></div>
       <div class="stat"><div class="stat-val" id="loseXp">0</div><div class="stat-lbl">XP EARNED</div></div>
     </div>
-    <p id="loseStreakInfo" style="color:#ff8b4d; font-size:12px; letter-spacing:1px;"></p>
+    <p id="loseStreakInfo" style="color:#D4AF37; font-size:12px; letter-spacing:1px;"></p>
     <div class="xpBar"><div class="xpFill" id="loseXpFill"></div></div>
     <div class="xpText">META LV <span id="loseLv">1</span> &mdash; <span id="loseLvXp">0</span> XP</div>
     <div class="fragment-info" id="loseFragmentInfo"></div>
@@ -2060,10 +2060,10 @@
   const ASPECTS = [
     {
       id: 0, name: 'GENESIS',
-      bg: [6, 8, 22], grid: [150, 180, 220, 0.20], wall: [50, 60, 100], wallStroke: [120, 140, 180],
+      bg: [10, 8, 18], grid: [150, 180, 220, 0.20], wall: [50, 60, 100], wallStroke: [120, 140, 180],
       enemySpeedMul: 1.0, enemyFlicker: false,
       particleRate: 0.6,
-      particle: { color: '#d7eaff', size: 2, rise: -14, spread: 120 },
+      particle: { color: '#F5F0E8', size: 2, rise: -14, spread: 120 },
       chime: () => { sfx(880, 0.22, 'sine', 0.05); setTimeout(() => sfx(1320, 0.18, 'sine', 0.04), 60); },
       ambient: {
         volume: 0.035, cutoff: 1500,
@@ -2081,10 +2081,10 @@
     },
     {
       id: 1, name: 'GROWTH',
-      bg: [6, 26, 14], grid: [110, 220, 140, 0.22], wall: [45, 95, 55], wallStroke: [90, 180, 110],
+      bg: [18, 8, 28], grid: [110, 220, 140, 0.22], wall: [45, 95, 55], wallStroke: [90, 180, 110],
       enemySpeedMul: 1.0, enemyFlicker: false,
       particleRate: 1.6,
-      particle: { color: '#8dff9a', size: 2, rise: -22, spread: 200 },
+      particle: { color: '#8B3FC4', size: 2, rise: -22, spread: 200 },
       chime: () => { sfx(330, 0.18, 'triangle', 0.06); setTimeout(() => sfx(440, 0.2, 'triangle', 0.06), 90); setTimeout(() => sfx(550, 0.26, 'triangle', 0.05), 180); },
       ambient: {
         volume: 0.04, cutoff: 1800, lfo: 0.25, lfoDepth: 0.008,
@@ -2103,10 +2103,10 @@
     },
     {
       id: 2, name: 'APEX',
-      bg: [32, 26, 6], grid: [230, 190, 90, 0.28], wall: [140, 110, 40], wallStroke: [220, 180, 80],
+      bg: [28, 18, 4], grid: [230, 190, 90, 0.28], wall: [140, 110, 40], wallStroke: [220, 180, 80],
       enemySpeedMul: 1.12, enemyFlicker: false,
       particleRate: 2.4,
-      particle: { color: '#ffd86b', size: 3, rise: -30, spread: 240 },
+      particle: { color: '#D4AF37', size: 3, rise: -30, spread: 240 },
       chime: () => { sfx(523, 0.14, 'sawtooth', 0.06); setTimeout(() => sfx(659, 0.16, 'triangle', 0.06), 80); setTimeout(() => sfx(784, 0.3, 'sine', 0.07), 160); },
       ambient: {
         volume: 0.042, cutoff: 2600, lfo: 0.4, lfoDepth: 0.006,
@@ -2126,10 +2126,10 @@
     },
     {
       id: 3, name: 'DECAY',
-      bg: [32, 10, 8], grid: [180, 80, 70, 0.22], wall: [110, 50, 50], wallStroke: [180, 80, 90],
+      bg: [28, 4, 8], grid: [180, 80, 70, 0.22], wall: [110, 50, 50], wallStroke: [180, 80, 90],
       enemySpeedMul: 0.82, enemyFlicker: false,
       particleRate: 2.0,
-      particle: { color: '#ff6b6b', size: 2, rise: 28, spread: 180 },
+      particle: { color: '#c0001a', size: 2, rise: 28, spread: 180 },
       chime: () => { sfx(220, 0.35, 'sawtooth', 0.08, -60); setTimeout(() => sfx(165, 0.5, 'square', 0.05), 120); },
       ambient: {
         volume: 0.05, cutoff: 900, lfo: 0.15, lfoDepth: 0.01, filterSweep: true,
@@ -2148,10 +2148,10 @@
     },
     {
       id: 4, name: 'VOID',
-      bg: [8, 2, 16], grid: [80, 60, 140, 0.12], wall: [40, 30, 70], wallStroke: [90, 70, 130],
+      bg: [5, 0, 7], grid: [80, 60, 140, 0.12], wall: [40, 30, 70], wallStroke: [90, 70, 130],
       enemySpeedMul: 1.0, enemyFlicker: true,
       particleRate: 1.0,
-      particle: { color: '#d4c3ff', size: 2, rise: -4, spread: 300, twinkle: true },
+      particle: { color: '#5B1A8A', size: 2, rise: -4, spread: 300, twinkle: true },
       chime: () => { sfx(110, 0.6, 'sine', 0.08, -40); setTimeout(() => sfx(55, 0.8, 'sine', 0.05), 200); },
       ambient: {
         volume: 0.045, cutoff: 500, lfo: 0.08, lfoDepth: 0.015, noiseLevel: 0.008,
@@ -2171,10 +2171,10 @@
   // Boss waves get a single confrontation aspect, rendered as a special state.
   const BOSS_ASPECT = {
     id: -1, name: 'CONFRONTATION',
-    bg: [28, 6, 28], grid: [220, 100, 200, 0.25], wall: [80, 30, 100], wallStroke: [200, 100, 200],
+    bg: [22, 4, 30], grid: [220, 100, 200, 0.25], wall: [80, 30, 100], wallStroke: [200, 100, 200],
     enemySpeedMul: 1.0, enemyFlicker: false,
     particleRate: 0.8,
-    particle: { color: '#ff6bd4', size: 2, rise: -6, spread: 260 },
+    particle: { color: '#8B3FC4', size: 2, rise: -6, spread: 260 },
     chime: () => {},
     ambient: {
       volume: 0.06, cutoff: 700, lfo: 5, lfoDepth: 0.015,
@@ -2443,7 +2443,7 @@
     { id: 'sharpeye', rarity: 'common', name: 'SHARP EYE',    icon: '◉',  desc: 'Graze radius +12px.',           apply: r => r.grazeBonus += 12 },
     { id: 'reserve',  rarity: 'common', name: 'DASH RESERVE', icon: '⟶',  desc: 'Dash cooldown -0.3s.',          apply: r => r.dashCd -= 0.3 },
     { id: 'patience', rarity: 'common', name: 'PATIENCE',     icon: '◌',  desc: '+2s combo timer.',              apply: r => r.comboDecay += 2 },
-    { id: 'hunter',   rarity: 'common', name: 'HUNTER',       icon: '♥',  desc: '+1 life (cap 6).',              apply: r => { r.startLives = Math.min(6, r.startLives + 1); if (typeof lives === 'number') { lives = Math.min(6, lives + 1); spawnPopup(player.x + player.w/2, player.y - 10, '+1 LIFE', '#ff8bb6'); } } },
+    { id: 'hunter',   rarity: 'common', name: 'HUNTER',       icon: '♥',  desc: '+1 life (cap 6).',              apply: r => { r.startLives = Math.min(6, r.startLives + 1); if (typeof lives === 'number') { lives = Math.min(6, lives + 1); spawnPopup(player.x + player.w/2, player.y - 10, '+1 LIFE', '#8B3FC4'); } } },
     { id: 'lucky',    rarity: 'common', name: 'LUCKY',        icon: '✦',  desc: '+25% score multiplier.',        apply: r => r.scoreMul *= 1.25 },
     { id: 'magnet',   rarity: 'rare',   name: 'MAGNETISM',    icon: '◎',  desc: 'Keys attract within 80px (caps at 180).', apply: r => r.magnet = Math.min(180, r.magnet + 80) },
     { id: 'long',     rarity: 'rare',   name: 'LONG DASH',    icon: '⟹',  desc: 'Dash duration +0.1s.',          apply: r => r.dashDur += 0.1 },
@@ -2453,7 +2453,7 @@
     { id: 'spectral', rarity: 'epic',   name: 'SPECTRAL',     icon: '◈',  desc: '2s invuln at wave start.',      apply: r => { r.startInvuln = Math.max(r.startInvuln, 2); } },
     { id: 'echo',     rarity: 'epic',   name: 'ECHO',         icon: '☯',  desc: 'Every 5th key: bonus combo.',   apply: r => r.echo = true },
     { id: 'multi',    rarity: 'epic',   name: 'MULTITILE',    icon: '▦',  desc: '+100% score, +2 enemies/wave.', apply: r => { r.scoreMul *= 2; r.extraEnemies += 2; } },
-    { id: 'glass',    rarity: 'curse',  name: 'GLASS CANNON', icon: '▲',  desc: '-1 max life, x2 score.',        apply: r => { r.startLives = Math.max(1, r.startLives - 1); r.scoreMul *= 2; if (typeof lives === 'number' && lives > 1) { lives = Math.max(1, lives - 1); spawnPopup(player.x + player.w/2, player.y - 10, '-1 LIFE', '#ff6b6b'); } } },
+    { id: 'glass',    rarity: 'curse',  name: 'GLASS CANNON', icon: '▲',  desc: '-1 max life, x2 score.',        apply: r => { r.startLives = Math.max(1, r.startLives - 1); r.scoreMul *= 2; if (typeof lives === 'number' && lives > 1) { lives = Math.max(1, lives - 1); spawnPopup(player.x + player.w/2, player.y - 10, '-1 LIFE', '#c0001a'); } } },
     { id: 'swarm',    rarity: 'curse',  name: 'SWARM',        icon: '※',  desc: '+3 enemies/wave, +50% XP.',     apply: r => { r.extraEnemies += 3; r.xpMul *= 1.5; } },
     { id: 'cardParadox', unlock: 'grazer', rarity: 'legendary', name: 'PARADOX', icon: '∞', desc: 'Each graze adds +1 to combo.', apply: r => r.paradox = true },
     { id: 'cardSeer', unlock: 'daily3', rarity: 'legendary', name: 'THE SEER', icon: '⚝', desc: 'Draft 4 cards next time instead of 3.', apply: r => r.seerNext = true },
@@ -2788,7 +2788,7 @@
       <div class="next-goal">
         <span class="ng-label">NEXT GOAL</span>
         <div class="ng-name">${g.name}</div>
-        <div>${g.desc} &nbsp;&mdash;&nbsp; <span style="color:#ffd86b;">+${g.xp} XP</span>${g.unlocks ? ' • NEW CARD' : ''}</div>
+        <div>${g.desc} &nbsp;&mdash;&nbsp; <span style="color:#D4AF37;">+${g.xp} XP</span>${g.unlocks ? ' • NEW CARD' : ''}</div>
       </div>`;
   }
   function renderTitlePills() {
@@ -2836,7 +2836,7 @@
     if (currentCodexTab === 'whispers') {
       const total = totalWhispers();
       const found = whispersDiscoveredCount();
-      el.codexStatus.innerHTML = `<span style="color:#d4c3ff;">${found}</span> / ${total} WHISPERS DISCOVERED`;
+      el.codexStatus.innerHTML = `<span style="color:#5B1A8A;">${found}</span> / ${total} WHISPERS DISCOVERED`;
       const allAspects = ASPECTS.concat([BOSS_ASPECT]);
       for (const aspect of allAspects) {
         if (!aspect.whispers || !aspect.whispers.length) continue;
@@ -2859,7 +2859,7 @@
       // Bosses
       const total = BOSS_NAMES.length;
       const found = bossesSlainCount();
-      el.codexStatus.innerHTML = `<span style="color:#ff6bd4;">${found}</span> / ${total} BOSSES SLAIN`;
+      el.codexStatus.innerHTML = `<span style="color:#8B3FC4;">${found}</span> / ${total} BOSSES SLAIN`;
       BOSS_NAMES.forEach((b, i) => {
         const rank = i + 1;
         const defeated = !!meta.bossesSlain[String(rank)];
@@ -2875,7 +2875,7 @@
       meta.cardsSeen = meta.cardsSeen || {};
       const total = CARDS.length;
       const found = Object.keys(meta.cardsSeen).length;
-      el.codexStatus.innerHTML = `<span style="color:#7ae6ff;">${found}</span> / ${total} CARDS DISCOVERED`;
+      el.codexStatus.innerHTML = `<span style="color:#D4AF37;">${found}</span> / ${total} CARDS DISCOVERED`;
       // Group by rarity for readability
       const byRarity = {};
       CARDS.forEach(c => { (byRarity[c.rarity] = byRarity[c.rarity] || []).push(c); });
@@ -3080,7 +3080,7 @@
   window.addEventListener('gamepadconnected', e => {
     gamepadIdx = e.gamepad.index;
     gamepadName = e.gamepad.id || 'Gamepad';
-    showBanner('GAMEPAD CONNECTED', '#b6ff6b');
+    showBanner('GAMEPAD CONNECTED', '#8B3FC4');
   });
   window.addEventListener('gamepaddisconnected', () => {
     gamepadIdx = -1;
@@ -3296,8 +3296,8 @@
       a.href = url; a.download = `tfs_tile_save_${Date.now()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showBanner('SAVE EXPORTED', '#7ae6ff');
-    } catch (e) { showBanner('EXPORT FAILED', '#ff6b6b'); }
+      showBanner('SAVE EXPORTED', '#D4AF37');
+    } catch (e) { showBanner('EXPORT FAILED', '#c0001a'); }
   }
   function importSaveFile(file) {
     const reader = new FileReader();
@@ -3308,15 +3308,15 @@
         Object.assign(meta, imported);
         saveMeta();
         renderMetaHud();
-        showBanner('SAVE IMPORTED', '#b6ff6b');
-      } catch (err) { showBanner('IMPORT FAILED: BAD JSON', '#ff6b6b'); }
+        showBanner('SAVE IMPORTED', '#8B3FC4');
+      } catch (err) { showBanner('IMPORT FAILED: BAD JSON', '#c0001a'); }
     };
     reader.readAsText(file);
   }
   async function cloudUpload() {
     const name = document.getElementById('cloudName').value.trim();
     const pin = document.getElementById('cloudPin').value;
-    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#ff6b6b');
+    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#c0001a');
     try {
       const r = await fetch('/api/cloud-save', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3325,21 +3325,21 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'upload failed');
       if (data.mergedMeta) { Object.assign(meta, data.mergedMeta); saveMeta(); renderMetaHud(); }
-      showBanner('CLOUD SAVE UPLOADED', '#7ae6ff');
-    } catch (err) { showBanner('UPLOAD: ' + err.message, '#ff6b6b'); }
+      showBanner('CLOUD SAVE UPLOADED', '#D4AF37');
+    } catch (err) { showBanner('UPLOAD: ' + err.message, '#c0001a'); }
   }
   async function cloudDownload() {
     const name = document.getElementById('cloudName').value.trim();
     const pin = document.getElementById('cloudPin').value;
-    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#ff6b6b');
+    if (!name || !pin) return showBanner('NAME + PIN REQUIRED', '#c0001a');
     try {
       const r = await fetch('/api/cloud-save?name=' + encodeURIComponent(name) + '&pin=' + encodeURIComponent(pin));
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'download failed');
       Object.assign(meta, data.meta);
       saveMeta(); renderMetaHud();
-      showBanner('CLOUD SAVE LOADED', '#b6ff6b');
-    } catch (err) { showBanner('DOWNLOAD: ' + err.message, '#ff6b6b'); }
+      showBanner('CLOUD SAVE LOADED', '#8B3FC4');
+    } catch (err) { showBanner('DOWNLOAD: ' + err.message, '#c0001a'); }
   }
   document.getElementById('exportSaveBtn').onclick = exportSaveFile;
   document.getElementById('importSaveBtn').onclick = () => document.getElementById('importSaveFile').click();
@@ -3519,7 +3519,7 @@
   document.getElementById('seedDesExport').onclick = async () => {
     const url = buildSeedDesUrl();
     document.getElementById('seedDesUrl').value = url;
-    try { await navigator.clipboard.writeText(url); showBanner('URL COPIED', '#ffd86b'); } catch(e) {}
+    try { await navigator.clipboard.writeText(url); showBanner('URL COPIED', '#D4AF37'); } catch(e) {}
   };
   document.getElementById('seedDesPlay').onclick = () => {
     const url = buildSeedDesUrl();
@@ -3573,7 +3573,7 @@
       saveMeta();
       applyCustomSprite(data);
       renderSpritePanel();
-      showBanner('SPRITE UPDATED', '#b6ff6b');
+      showBanner('SPRITE UPDATED', '#8B3FC4');
     };
     reader.readAsDataURL(file);
   }
@@ -3619,7 +3619,7 @@
     saveMeta();
     applyCustomSprite(null);
     renderSpritePanel();
-    showBanner('SPRITE RESET', '#b6ff6b');
+    showBanner('SPRITE RESET', '#8B3FC4');
   };
 
   // Stream overlay
@@ -3637,7 +3637,7 @@
     renderStreamPanel();
   });
   document.getElementById('streamOverlayUrl').addEventListener('click', async (e) => {
-    try { await navigator.clipboard.writeText(e.target.value); showBanner('URL COPIED', '#ffd86b'); } catch(err) {}
+    try { await navigator.clipboard.writeText(e.target.value); showBanner('URL COPIED', '#D4AF37'); } catch(err) {}
   });
 
   // Tab wiring
@@ -3737,7 +3737,7 @@
         waveKeysNeeded = 0;
         waveKeysCollected = 0;
         isBossWave = true;
-        showBanner('✦ ' + boss.meta.name + ' ✦', '#ff6bd4');
+        showBanner('✦ ' + boss.meta.name + ' ✦', '#8B3FC4');
         SFX.boss();
         vibrate([60, 40, 60]);
         setAmbient(BOSS_ASPECT, 'boss');
@@ -3760,7 +3760,7 @@
         keysList = genKeys(sw.keys || 3);
         waveKeysNeeded = keysList.length;
         waveKeysCollected = 0;
-        showBanner(sw.title, '#d4c3ff');
+        showBanner(sw.title, '#5B1A8A');
         SFX.wave();
         setAmbient(ASPECTS[Math.min(storyWaveIdx, ASPECTS.length - 1)], 'story-' + storyWaveIdx);
       }
@@ -3853,7 +3853,7 @@
       if (e.challengeId) cls.push('replayable');
       row.className = cls.join(' ');
       const charLabel = (e.char || 'tfs').toUpperCase() + (e.asc > 0 ? ` A${e.asc}` : '');
-      const playIcon = e.challengeId ? ' <span style="color:#ffd86b; font-size:10px;" title="Watch replay">▶</span>' : '';
+      const playIcon = e.challengeId ? ' <span style="color:#D4AF37; font-size:10px;" title="Watch replay">▶</span>' : '';
       row.innerHTML = `
         <span>${rank}</span>
         <span class="lb-name">${escapeHtml(e.name)}${playIcon}</span>
@@ -4318,7 +4318,7 @@
     }
     if (tutorialActive) triggerTutStep();
     if (activeChallenge) {
-      setTimeout(() => showBanner(`VS ${activeChallenge.name} — W${activeChallenge.wave} / ${(activeChallenge.score || 0).toLocaleString()}`, '#ff6bd4'), 400);
+      setTimeout(() => showBanner(`VS ${activeChallenge.name} — W${activeChallenge.wave} / ${(activeChallenge.score || 0).toLocaleString()}`, '#8B3FC4'), 400);
     }
     lastT = performance.now();
     requestAnimationFrame(loop);
@@ -4339,7 +4339,7 @@
       boss.rank = ++bossCount;
       boss.meta = bossAt(boss.rank);
       waveKeysNeeded = 0; waveKeysCollected = 0;
-      showBanner(`✦ ${boss.meta.name} ✦`, '#ff6bd4');
+      showBanner(`✦ ${boss.meta.name} ✦`, '#8B3FC4');
       SFX.boss();
       vibrate([60, 40, 60]);
     } else {
@@ -4349,7 +4349,7 @@
       enemies = genEnemies(cfg.enemyCount, cfg.speedMul);
       keysList = genKeys(cfg.keysCount);
       boss = null;
-      showBanner(`WAVE ${wave}`, '#7ae6ff');
+      showBanner(`WAVE ${wave}`, '#D4AF37');
       SFX.wave();
     }
     for (const wl of walls) {
@@ -4388,7 +4388,7 @@
     if (tutorialActive) triggerTutStep();
   }
 
-  function showBanner(text, color = '#7ae6ff') {
+  function showBanner(text, color = '#D4AF37') {
     el.flashBanner.textContent = text;
     el.flashBanner.style.color = color;
     el.flashBanner.style.textShadow = `0 0 20px ${color}`;
@@ -4405,7 +4405,7 @@
     el.combo.classList.toggle('big', combo >= 4);
     const cdPct = Math.max(0, Math.min(1, 1 - dashCd / runMods.dashCd));
     el.dashFill.style.width = (cdPct * 100) + '%';
-    el.dashFill.style.background = cdPct >= 1 ? 'linear-gradient(90deg, #7ae6ff, #b6ff6b)' : 'linear-gradient(90deg, #555, #777)';
+    el.dashFill.style.background = cdPct >= 1 ? 'linear-gradient(90deg, #D4AF37, #8B3FC4)' : 'linear-gradient(90deg, #555, #777)';
     // Touch dash button state
     if (cdPct >= 1) { el.dashBtn.classList.add('ready'); el.dashBtn.classList.remove('cooling'); }
     else { el.dashBtn.classList.remove('ready'); el.dashBtn.classList.add('cooling'); }
@@ -4445,7 +4445,7 @@
     runMods.seerNext = false;
     const picks = drawCards(3 + (runMods.draftBonus || 0), seerBonus);
     el.cardWave.textContent = wave;
-    el.cardSubtext.innerHTML = `Wave ${wave} cleared. Pick a card.${pendingDraws > 0 ? ` <span style="color:#ffd86b;">(${pendingDraws} more draft${pendingDraws>1?'s':''} queued)</span>` : ''}`;
+    el.cardSubtext.innerHTML = `Wave ${wave} cleared. Pick a card.${pendingDraws > 0 ? ` <span style="color:#D4AF37;">(${pendingDraws} more draft${pendingDraws>1?'s':''} queued)</span>` : ''}`;
     el.cardContainer.innerHTML = '';
     picks.forEach(card => {
       const c = document.createElement('div');
@@ -4469,7 +4469,7 @@
         if (!meta.cardsSeen[card.id]) meta.cardsSeen[card.id] = Date.now();
         SFX.card();
         vibrate(30);
-        showBanner('+ ' + card.name, card.rarity === 'curse' ? '#ff6bd4' : card.rarity === 'epic' ? '#ffd86b' : card.rarity === 'legendary' ? '#ff6b6b' : '#7ae6ff');
+        showBanner('+ ' + card.name, card.rarity === 'curse' ? '#8B3FC4' : card.rarity === 'epic' ? '#D4AF37' : card.rarity === 'legendary' ? '#c0001a' : '#D4AF37');
         el.cardScreen.classList.add('hidden');
         if (pendingDraws > 0) setTimeout(offerCardDraft, 250);
         else {
@@ -4654,7 +4654,7 @@
         x: player.x + player.w/2 + (Math.random()-0.5)*8,
         y: player.y + player.h/2 + (Math.random()-0.5)*8,
         vx: (Math.random()-0.5)*30, vy: (Math.random()-0.5)*30,
-        life: 0.3, color: '#7ae6ff', size: 6, gravity: 0,
+        life: 0.3, color: '#D4AF37', size: 6, gravity: 0,
       });
     }
 
@@ -4710,7 +4710,7 @@
             for (let k = 0; k < 14; k++) {
               const a = rng() * Math.PI * 2;
               const s = 60 + rng() * 120;
-              particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.4 + rng()*0.3, color: '#d97fff', size: 3, gravity: 0 });
+              particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.4 + rng()*0.3, color: '#8B3FC4', size: 3, gravity: 0 });
             }
             sfx(600, 0.1, 'triangle', 0.04, 400);
           }
@@ -4760,7 +4760,7 @@
             score += g;
             xpThisRun += Math.floor(2 * runMods.xpMul);
             runStatsLive.grazes++;
-            spawnPopup(e.x + e.w/2, e.y - 6, 'GRAZE +' + g, '#b6ff6b');
+            spawnPopup(e.x + e.w/2, e.y - 6, 'GRAZE +' + g, '#8B3FC4');
             SFX.graze();
             if (runMods.paradox) {
               combo = Math.min(combo + 1, 16);
@@ -4795,7 +4795,7 @@
           if (e.shieldHp <= 0) killElite(e, 'shield');
           else {
             e.hitFlash = 0.3;
-            spawnPopup(e.x + e.w/2, e.y - 6, 'SHIELD BROKEN', '#7ae6ff');
+            spawnPopup(e.x + e.w/2, e.y - 6, 'SHIELD BROKEN', '#D4AF37');
             SFX.bossHit();
           }
         }
@@ -4807,10 +4807,10 @@
         const sniperBonus = 800 * combo;
         score += sniperBonus;
         xpThisRun += Math.floor(20 * runMods.xpMul);
-        spawnPopup(e.x + e.w/2, e.y - 6, 'SNIPER DOWN +' + sniperBonus, '#d97fff');
+        spawnPopup(e.x + e.w/2, e.y - 6, 'SNIPER DOWN +' + sniperBonus, '#8B3FC4');
         for (let k = 0; k < 24; k++) {
           const a = rng() * Math.PI * 2, s = 120 + rng()*200;
-          particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.9, color: '#d97fff', size: 4, gravity: 80 });
+          particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.9, color: '#8B3FC4', size: 4, gravity: 80 });
         }
         shake = Math.max(shake, 10);
         SFX.bossDie(); // dramatic SFX for the big kill
@@ -4829,18 +4829,18 @@
               kind: 'splitter', generation: 1,
             });
           }
-          spawnPopup(e.x + e.w/2, e.y - 6, 'SPLIT', '#ff8bff');
+          spawnPopup(e.x + e.w/2, e.y - 6, 'SPLIT', '#8B3FC4');
           SFX.bossHit();
           score += 150 * combo;
         } else {
-          spawnPopup(e.x + e.w/2, e.y - 6, 'SHARD DOWN', '#ff8bff');
+          spawnPopup(e.x + e.w/2, e.y - 6, 'SHARD DOWN', '#8B3FC4');
           SFX.graze();
           score += 75 * combo;
         }
         e.dead = true;
         for (let k = 0; k < 10; k++) {
           const a = rng() * Math.PI * 2, s = 80 + rng()*120;
-          particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.5, color: '#ff8bff', size: 3, gravity: 80 });
+          particles.push({ x: e.x + e.w/2, y: e.y + e.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.5, color: '#8B3FC4', size: 3, gravity: 80 });
         }
       }
       if (dashActive <= 0) e.dashHitThisDash = false;
@@ -4920,7 +4920,7 @@
         shake = Math.max(shake, 12);
         score += 500 * combo;
         xpThisRun += Math.floor(20 * runMods.xpMul);
-        spawnPopup(boss.x + boss.w/2, boss.y - 10, 'BOSS HIT -1 HP', '#ff6bd4');
+        spawnPopup(boss.x + boss.w/2, boss.y - 10, 'BOSS HIT -1 HP', '#8B3FC4');
         spawnHitParticles(player.x + player.w/2, player.y + player.h/2);
         SFX.bossHit();
         vibrate(40);
@@ -4953,14 +4953,14 @@
             vx: Math.cos(ang)*s, vy: Math.sin(ang)*s, kind: 'bounce',
           });
         }
-        spawnPopup(boss.x + boss.w/2, boss.y + boss.h, 'SUMMONING', '#ff6bd4');
+        spawnPopup(boss.x + boss.w/2, boss.y + boss.h, 'SUMMONING', '#8B3FC4');
         // expanding ring on spawn
         for (let i = 0; i < 18; i++) {
           const a = (i / 18) * Math.PI * 2;
           particles.push({
             x: boss.x + boss.w/2, y: boss.y + boss.h/2,
             vx: Math.cos(a) * 280, vy: Math.sin(a) * 280,
-            life: 0.5, color: '#ff6bd4', size: 4, gravity: 0,
+            life: 0.5, color: '#8B3FC4', size: 4, gravity: 0,
           });
         }
       }
@@ -4997,16 +4997,16 @@
         score += gain;
         xpThisRun += Math.floor((5 + combo) * runMods.xpMul);
         spawnKeyParticles(k.x + k.w/2, k.y + k.h/2);
-        spawnPopup(k.x + k.w/2, k.y - 6, '+' + gain + (combo > 1 ? ' x' + combo : ''), '#ffd86b');
+        spawnPopup(k.x + k.w/2, k.y - 6, '+' + gain + (combo > 1 ? ' x' + combo : ''), '#D4AF37');
         SFX.pickup(combo);
         if (runMods.echo && totalKeysCollected % 5 === 0) {
           combo = Math.min(combo + 2, 16);
-          spawnPopup(k.x + k.w/2, k.y - 24, 'ECHO +2', '#ffd86b');
+          spawnPopup(k.x + k.w/2, k.y - 24, 'ECHO +2', '#D4AF37');
           SFX.card();
         }
         if (runMods.eventHorizon && totalKeysCollected > 0 && totalKeysCollected % 10 === 0) {
           runMods.scoreMul *= 1.05;
-          spawnPopup(k.x + k.w/2, k.y - 40, 'EVENT HORIZON +5%', '#ff6b6b');
+          spawnPopup(k.x + k.w/2, k.y - 40, 'EVENT HORIZON +5%', '#c0001a');
           SFX.card();
         }
         // Mythology advances with each key
@@ -5032,7 +5032,7 @@
     if (runMods.shield) {
       runMods.shield = false;
       invuln = HIT_INVULN;
-      spawnPopup(player.x + player.w/2, player.y - 10, 'SHIELD', '#7ae6ff');
+      spawnPopup(player.x + player.w/2, player.y - 10, 'SHIELD', '#D4AF37');
       SFX.graze();
       return;
     }
@@ -5074,7 +5074,7 @@
     for (let i = 0; i < 40; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 160 + Math.random() * 260;
-      particles.push({ x: player.x + player.w/2, y: player.y + player.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1.2 + Math.random()*0.6, color: '#ff6b6b', size: 4, gravity: 100 });
+      particles.push({ x: player.x + player.w/2, y: player.y + player.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1.2 + Math.random()*0.6, color: '#c0001a', size: 4, gravity: 100 });
     }
     silenceAmbient();
   }
@@ -5083,8 +5083,8 @@
     const waveBonus = 500 * wave;
     score += waveBonus;
     xpThisRun += Math.floor((10 + wave * 2) * runMods.xpMul);
-    spawnPopup(W/2, H/2, 'WAVE CLEAR +' + waveBonus, '#b6ff6b');
-    showBanner('WAVE ' + wave + ' CLEAR', '#b6ff6b');
+    spawnPopup(W/2, H/2, 'WAVE CLEAR +' + waveBonus, '#8B3FC4');
+    showBanner('WAVE ' + wave + ' CLEAR', '#8B3FC4');
     // Grant invuln through the card-draft transition so lingering enemies can't kill you
     invuln = Math.max(invuln, 4);
     // BLITZ — fast-clear bonus (remaining seconds × wave × 200)
@@ -5092,10 +5092,10 @@
       const timeBonus = Math.floor(blitzWaveLeft * 200 * wave * runMods.scoreMul);
       score += timeBonus;
       xpThisRun += Math.floor(blitzWaveLeft * 3 * runMods.xpMul);
-      spawnPopup(W/2, H/2 - 22, '+' + timeBonus + ' SPEED BONUS', '#ff4d4d');
+      spawnPopup(W/2, H/2 - 22, '+' + timeBonus + ' SPEED BONUS', '#c0001a');
     }
     // Confetti burst from player
-    const confettiColors = ['#ffd86b', '#b6ff6b', '#7ae6ff', '#ff6bd4', '#ff8b4d'];
+    const confettiColors = ['#D4AF37', '#8B3FC4', '#D4AF37', '#8B3FC4', '#D4AF37'];
     for (let i = 0; i < 90; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 180 + Math.random() * 320;
@@ -5111,10 +5111,10 @@
     if (!runMods.noHeals) {
       if (runMods.survivor && wave % 5 === 0 && lives < 5) {
         lives++;
-        spawnPopup(W/2, H/2 + 30, 'SURVIVOR +1 LIFE', '#ff8bb6');
+        spawnPopup(W/2, H/2 + 30, 'SURVIVOR +1 LIFE', '#8B3FC4');
       } else if (wave % 3 === 0 && lives < 5) {
         lives++;
-        spawnPopup(W/2, H/2 + 30, '+1 LIFE', '#ff8bb6');
+        spawnPopup(W/2, H/2 + 30, '+1 LIFE', '#8B3FC4');
       }
     }
     pendingDraws = 1 + (runMods.extraDraws || 0);
@@ -5142,26 +5142,26 @@
       }
     }
     const fallName = (boss && boss.meta) ? boss.meta.name : 'BOSS DOWN';
-    spawnPopup(boss.x + boss.w/2, boss.y + boss.h/2, fallName + ' +' + bonus, '#ff6bd4');
+    spawnPopup(boss.x + boss.w/2, boss.y + boss.h/2, fallName + ' +' + bonus, '#8B3FC4');
     // Boss clutch reward — full heal
     const prevLives = lives;
     lives = runMods.startLives;
     if (lives > prevLives) {
-      spawnPopup(boss.x + boss.w/2, boss.y + boss.h/2 + 24, 'FULL HEAL', '#ff8bb6');
+      spawnPopup(boss.x + boss.w/2, boss.y + boss.h/2 + 24, 'FULL HEAL', '#8B3FC4');
     }
     // 2s invuln covers the card-draft transition without enabling permanent chains in boss rush
     invuln = Math.max(invuln, 2);
     for (let i = 0; i < 80; i++) {
       const a = rng() * Math.PI * 2;
       const s = 150 + rng() * 300;
-      particles.push({ x: boss.x + boss.w/2, y: boss.y + boss.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1.2 + rng(), color: ['#ff6bd4', '#ffd86b', '#7ae6ff'][i%3], size: 4 });
+      particles.push({ x: boss.x + boss.w/2, y: boss.y + boss.h/2, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1.2 + rng(), color: ['#8B3FC4', '#D4AF37', '#D4AF37'][i%3], size: 4 });
     }
     shake = 30;
     SFX.bossDie();
     vibrate([100, 50, 100]);
     enemies = [];
     boss = null;
-    showBanner('BOSS DEFEATED', '#ff6bd4');
+    showBanner('BOSS DEFEATED', '#8B3FC4');
     pendingDraws = 1 + (runMods.extraDraws || 0) + 1;
     runMods.extraDraws = 0;
     // Story mode: skip card draft, proceed to next narrative chapter (or ending if THE LAST)
@@ -5178,7 +5178,7 @@
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 100 + Math.random() * 220;
-      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.6 + Math.random()*0.4, color: '#ff6b6b', size: 3 });
+      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.6 + Math.random()*0.4, color: '#c0001a', size: 3 });
     }
   }
   function spawnKeyParticles(x, y) {
@@ -5186,14 +5186,14 @@
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 80 + Math.random() * 140;
-      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.5 + Math.random()*0.3, color: '#ffd86b', size: 3 });
+      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.5 + Math.random()*0.3, color: '#D4AF37', size: 3 });
     }
   }
   function spawnDashParticles(x, y) {
     const n = Math.round(10 * particleMul());
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
-      particles.push({ x, y, vx: Math.cos(a)*60, vy: Math.sin(a)*60, life: 0.4, color: '#7ae6ff', size: 4, gravity: 0 });
+      particles.push({ x, y, vx: Math.cos(a)*60, vy: Math.sin(a)*60, life: 0.4, color: '#D4AF37', size: 4, gravity: 0 });
     }
   }
   function spawnBounceSparks(x, y) {
@@ -5202,7 +5202,7 @@
     for (let i = 0; i < 3; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 30 + Math.random() * 60;
-      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.25 + Math.random()*0.2, color: '#fff8c8', size: 2, gravity: 0 });
+      particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.25 + Math.random()*0.2, color: '#D4AF37', size: 2, gravity: 0 });
     }
   }
   function spawnPopup(x, y, text, color) { popups.push({ x, y, text, color, life: 1.0 }); }
@@ -5300,7 +5300,7 @@
   function killElite(e, kind) {
     e.dead = true;
     const cx = e.x + e.w/2, cy = e.y + e.h/2;
-    const color = kind === 'gold' ? '#ffd86b' : '#7ae6ff';
+    const color = kind === 'gold' ? '#D4AF37' : '#D4AF37';
     for (let i = 0; i < 24; i++) {
       const a = rng() * Math.PI * 2;
       const s = 120 + rng() * 200;
@@ -5319,14 +5319,14 @@
         });
       }
       // Bonus keys don't increase the wave requirement; just extra
-      spawnPopup(cx, cy - 10, 'GOLD +2 KEYS', '#ffd86b');
+      spawnPopup(cx, cy - 10, 'GOLD +2 KEYS', '#D4AF37');
       SFX.bossDie();
     } else {
       keysList.push({
         x: cx - 9, y: cy - 9,
         w: 18, h: 18, taken: false, pulse: rng() * 6,
       });
-      spawnPopup(cx, cy - 10, 'ELITE DOWN +KEY', '#7ae6ff');
+      spawnPopup(cx, cy - 10, 'ELITE DOWN +KEY', '#D4AF37');
       SFX.bossHit();
     }
     shake = Math.max(shake, 8);
@@ -5411,15 +5411,15 @@
       if (k.taken) continue;
       const wob = Math.sin(k.pulse) * 3;
       ctx.save();
-      ctx.shadowBlur = 14; ctx.shadowColor = '#ffd86b';
-      ctx.fillStyle = '#ffd86b'; ctx.fillRect(k.x, k.y + wob, k.w, k.h);
-      ctx.fillStyle = '#ffeea0'; ctx.fillRect(k.x + 4, k.y + 4 + wob, k.w - 8, k.h - 8);
+      ctx.shadowBlur = 14; ctx.shadowColor = '#D4AF37';
+      ctx.fillStyle = '#D4AF37'; ctx.fillRect(k.x, k.y + wob, k.w, k.h);
+      ctx.fillStyle = '#D4AF37'; ctx.fillRect(k.x + 4, k.y + 4 + wob, k.w - 8, k.h - 8);
       ctx.restore();
     }
 
     for (const e of enemies) {
       ctx.save();
-      if (e.grazed && e.grazed > 0) { ctx.shadowBlur = 16; ctx.shadowColor = '#b6ff6b'; }
+      if (e.grazed && e.grazed > 0) { ctx.shadowBlur = 16; ctx.shadowColor = '#8B3FC4'; }
       // VOID aspect: enemies flicker in and out of existence
       if (currentAspectObj().enemyFlicker) {
         const phase = (performance.now() * 0.006 + (e.x + e.y) * 0.02);
@@ -5432,37 +5432,37 @@
       }
       let col, dark;
       if (e.elite === 'gold') {
-        col = e.hitFlash > 0 ? '#fff' : '#ffd86b';
-        dark = '#b88a00';
-        ctx.shadowBlur = 18; ctx.shadowColor = '#ffd86b';
+        col = e.hitFlash > 0 ? '#F5F0E8' : '#D4AF37';
+        dark = '#D4AF37';
+        ctx.shadowBlur = 18; ctx.shadowColor = '#D4AF37';
       } else if (e.elite === 'shield') {
-        col = e.hitFlash > 0 ? '#fff' : '#7ae6ff';
-        dark = '#1a6080';
-        ctx.shadowBlur = 14; ctx.shadowColor = '#7ae6ff';
+        col = e.hitFlash > 0 ? '#F5F0E8' : '#D4AF37';
+        dark = '#5B1A8A';
+        ctx.shadowBlur = 14; ctx.shadowColor = '#D4AF37';
       } else if (e.kind === 'sniper') {
-        col = '#d97fff';
-        dark = '#4a1d73';
-        ctx.shadowBlur = 14; ctx.shadowColor = '#d97fff';
+        col = '#8B3FC4';
+        dark = '#5B1A8A';
+        ctx.shadowBlur = 14; ctx.shadowColor = '#8B3FC4';
       } else if (e.kind === 'splitter') {
-        col = '#ff8bff';
-        dark = '#6a0070';
-        ctx.shadowBlur = 10; ctx.shadowColor = '#ff8bff';
+        col = '#8B3FC4';
+        dark = '#5B1A8A';
+        ctx.shadowBlur = 10; ctx.shadowColor = '#8B3FC4';
       } else if (e.kind === 'teleporter') {
-        col = '#c97fff';
-        dark = '#3a1558';
-        ctx.shadowBlur = 12; ctx.shadowColor = '#c97fff';
+        col = '#8B3FC4';
+        dark = '#5B1A8A';
+        ctx.shadowBlur = 12; ctx.shadowColor = '#8B3FC4';
       } else {
-        col = e.kind === 'chaser' ? '#ff8b4d' : e.kind === 'bounce' ? '#ff4dff' : '#ff4d4d';
-        dark = e.kind === 'chaser' ? '#991a00' : e.kind === 'bounce' ? '#990099' : '#990000';
+        col = e.kind === 'chaser' ? '#D4AF37' : e.kind === 'bounce' ? '#8B3FC4' : '#c0001a';
+        dark = e.kind === 'chaser' ? '#c0001a' : e.kind === 'bounce' ? '#5B1A8A' : '#c0001a';
       }
       ctx.fillStyle = col; ctx.fillRect(e.x, e.y, e.w, e.h);
       ctx.fillStyle = dark; ctx.fillRect(e.x + 5, e.y + 5, e.w - 10, e.h - 10);
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = '#F5F0E8';
       ctx.fillRect(e.x + 6, e.y + 8, 4, 4);
       ctx.fillRect(e.x + e.w - 10, e.y + 8, 4, 4);
       // Shield HP pips
       if (e.elite === 'shield' && e.shieldHp > 0) {
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#F5F0E8';
         for (let i = 0; i < e.shieldHp; i++) {
           ctx.fillRect(e.x + 4 + i*6, e.y - 5, 4, 3);
         }
@@ -5490,10 +5490,10 @@
       for (const p of projectiles) {
         ctx.save();
         ctx.shadowBlur = 12;
-        ctx.shadowColor = '#d97fff';
-        ctx.fillStyle = '#ff8bff';
+        ctx.shadowColor = '#8B3FC4';
+        ctx.fillStyle = '#8B3FC4';
         ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#F5F0E8';
         ctx.fillRect(p.x + 2, p.y + 2, p.w - 4, p.h - 4);
         ctx.restore();
       }
@@ -5530,22 +5530,22 @@
       ctx.save();
       // Phase 19: PHASE pattern bosses fade to 30% during invuln window.
       if (boss.phaseInvuln && boss.phaseInvuln > 0) ctx.globalAlpha = 0.3;
-      ctx.shadowBlur = 24; ctx.shadowColor = '#ff6bd4';
-      ctx.fillStyle = boss.hitFlash > 0 ? '#fff' : (boss.telegraphT > 0 && Math.floor(boss.telegraphT * 15) % 2 === 0 ? '#ffaede' : '#ff6bd4');
+      ctx.shadowBlur = 24; ctx.shadowColor = '#8B3FC4';
+      ctx.fillStyle = boss.hitFlash > 0 ? '#F5F0E8' : (boss.telegraphT > 0 && Math.floor(boss.telegraphT * 15) % 2 === 0 ? '#8B3FC4' : '#8B3FC4');
       ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
-      ctx.fillStyle = '#660066';
+      ctx.fillStyle = '#5B1A8A';
       ctx.fillRect(boss.x + 10, boss.y + 10, boss.w - 20, boss.h - 20);
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = '#F5F0E8';
       ctx.fillRect(boss.x + 16, boss.y + 22, 10, 10);
       ctx.fillRect(boss.x + boss.w - 26, boss.y + 22, 10, 10);
-      ctx.fillStyle = '#990033';
+      ctx.fillStyle = '#c0001a';
       ctx.fillRect(boss.x + 22, boss.y + boss.h - 22, boss.w - 44, 8);
       ctx.restore();
       const barW = 80;
       const hp = boss.hp / boss.maxHp;
       ctx.fillStyle = 'rgba(30,30,30,0.8)'; ctx.fillRect(boss.x, boss.y - 10, barW, 5);
-      ctx.fillStyle = '#ff6bd4'; ctx.fillRect(boss.x, boss.y - 10, barW * hp, 5);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(boss.x, boss.y - 10, barW, 5);
+      ctx.fillStyle = '#8B3FC4'; ctx.fillRect(boss.x, boss.y - 10, barW * hp, 5);
+      ctx.strokeStyle = '#F5F0E8'; ctx.lineWidth = 1; ctx.strokeRect(boss.x, boss.y - 10, barW, 5);
     }
 
     for (const p of particles) {
@@ -5577,7 +5577,7 @@
 
     const flicker = invuln > 0 && Math.floor(invuln * 20) % 2 === 0;
     if (!flicker) {
-      const glow = dashActive > 0 ? '#b6ff6b' : '#7ae6ff';
+      const glow = dashActive > 0 ? '#8B3FC4' : '#D4AF37';
       const cosm = meta.selectedCosmetic || 'none';
       const cx = player.x + player.w/2, cy = player.y + player.h/2;
       // COSMETIC: AURA TRAIL — persistent soft ring behind player
@@ -5591,7 +5591,7 @@
         ctx.stroke();
         ctx.restore();
         if (Math.random() < 0.3) {
-          particles.push({ x: cx + (Math.random()-0.5)*10, y: cy + (Math.random()-0.5)*10, vx: (Math.random()-0.5)*30, vy: (Math.random()-0.5)*30, life: 0.5, color: '#7ae6ff', size: 3, gravity: 0 });
+          particles.push({ x: cx + (Math.random()-0.5)*10, y: cy + (Math.random()-0.5)*10, vx: (Math.random()-0.5)*30, vy: (Math.random()-0.5)*30, life: 0.5, color: '#D4AF37', size: 3, gravity: 0 });
         }
       }
       ctx.save();
@@ -5607,9 +5607,9 @@
       else { ctx.fillStyle = glow; ctx.fillRect(player.x, player.y, player.w, player.h); }
       // Default stroke
       if (cosm === 'gold') {
-        ctx.strokeStyle = '#ffd86b';
+        ctx.strokeStyle = '#D4AF37';
         ctx.lineWidth = 3;
-        ctx.shadowBlur = 16; ctx.shadowColor = '#ffd86b';
+        ctx.shadowBlur = 16; ctx.shadowColor = '#D4AF37';
       } else {
         ctx.strokeStyle = glow; ctx.lineWidth = 2;
       }
@@ -5635,8 +5635,8 @@
       // COSMETIC: ANTHEM MARK — crown-like arc above the player
       if (cosm === 'mark') {
         ctx.save();
-        ctx.strokeStyle = '#ffd86b';
-        ctx.shadowBlur = 14; ctx.shadowColor = '#ffd86b';
+        ctx.strokeStyle = '#D4AF37';
+        ctx.shadowBlur = 14; ctx.shadowColor = '#D4AF37';
         ctx.lineWidth = 2;
         ctx.beginPath();
         const markT = performance.now() * 0.003;
@@ -5664,10 +5664,10 @@
     if (mirrorPlayer) {
       ctx.save();
       ctx.shadowBlur = 18;
-      ctx.shadowColor = '#6bffd4';
+      ctx.shadowColor = '#8B3FC4';
       if (spriteReady) ctx.drawImage(sprite, mirrorPlayer.x, mirrorPlayer.y, mirrorPlayer.w, mirrorPlayer.h);
-      else { ctx.fillStyle = '#6bffd4'; ctx.fillRect(mirrorPlayer.x, mirrorPlayer.y, mirrorPlayer.w, mirrorPlayer.h); }
-      ctx.strokeStyle = '#6bffd4';
+      else { ctx.fillStyle = '#8B3FC4'; ctx.fillRect(mirrorPlayer.x, mirrorPlayer.y, mirrorPlayer.w, mirrorPlayer.h); }
+      ctx.strokeStyle = '#8B3FC4';
       ctx.lineWidth = 2;
       ctx.strokeRect(mirrorPlayer.x, mirrorPlayer.y, mirrorPlayer.w, mirrorPlayer.h);
       // subtle connecting line between the two
@@ -5760,7 +5760,7 @@
       const nextUnlock = Math.min(10, ranAsc + 1);
       if (nextUnlock > meta.maxAscReached) {
         meta.maxAscReached = nextUnlock;
-        setTimeout(() => showBanner('ASCENSION A' + nextUnlock + ' UNLOCKED', '#ff6bd4'), 400);
+        setTimeout(() => showBanner('ASCENSION A' + nextUnlock + ' UNLOCKED', '#8B3FC4'), 400);
         SFX.levelup();
       }
     }
@@ -5815,7 +5815,7 @@
 
     // Seed info + challenge button — challenge needs a seeded run AND a recorded replay
     if (activeSeedStr) {
-      el.seedInfo.innerHTML = 'SEED: <span style="color:#ffd86b;">' + activeSeedStr + '</span>';
+      el.seedInfo.innerHTML = 'SEED: <span style="color:#D4AF37;">' + activeSeedStr + '</span>';
       if (myReplay && myReplay.length > 0) el.loseChallengeBtn.classList.remove('hidden');
       else el.loseChallengeBtn.classList.add('hidden');
     } else {
@@ -5838,16 +5838,16 @@
       const beatScore = score > theirScore;
       if (beatWave || beatScore) {
         const msg = `★ CHALLENGE BEATEN — ${activeChallenge.name} W${theirWave} / ${theirScore.toLocaleString()}`;
-        el.seedInfo.innerHTML = '<span style="color:#ffd86b; text-shadow: 0 0 8px #ffd86b;">' + msg + '</span>';
-        setTimeout(() => { showBanner('CHALLENGE BEATEN', '#ffd86b'); SFX.levelup(); }, 200);
+        el.seedInfo.innerHTML = '<span style="color:#D4AF37; text-shadow: 0 0 8px #D4AF37;">' + msg + '</span>';
+        setTimeout(() => { showBanner('CHALLENGE BEATEN', '#D4AF37'); SFX.levelup(); }, 200);
       } else {
-        el.seedInfo.innerHTML = `CHALLENGE LOST &mdash; <span style="color:#ff6b6b;">${activeChallenge.name}</span> HELD W${theirWave} / ${theirScore.toLocaleString()}`;
+        el.seedInfo.innerHTML = `CHALLENGE LOST &mdash; <span style="color:#c0001a;">${activeChallenge.name}</span> HELD W${theirWave} / ${theirScore.toLocaleString()}`;
       }
     }
 
     el.lose.classList.remove('hidden');
 
-    if (leveledUp) { showBanner('LEVEL UP', '#ffd86b'); SFX.levelup(); }
+    if (leveledUp) { showBanner('LEVEL UP', '#D4AF37'); SFX.levelup(); }
     if (stk.changed && !stk.broke) SFX.streak();
     unlocked.forEach((a, i) => setTimeout(() => showToast(a), i * 1200));
     playAnthem();
@@ -5860,16 +5860,16 @@
     c.width = W2; c.height = H2;
     const x = c.getContext('2d');
     const grad = x.createLinearGradient(0, 0, W2, H2);
-    grad.addColorStop(0, '#0a0a20');
-    grad.addColorStop(1, '#1a0a2a');
+    grad.addColorStop(0, '#050007');
+    grad.addColorStop(1, '#050007');
     x.fillStyle = grad;
     x.fillRect(0, 0, W2, H2);
     x.strokeStyle = 'rgba(122, 230, 255, 0.1)';
     for (let i = 0; i < W2; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H2); x.stroke(); }
     for (let i = 0; i < H2; i += 40) { x.beginPath(); x.moveTo(0, i); x.lineTo(W2, i); x.stroke(); }
-    x.strokeStyle = '#7ae6ff'; x.lineWidth = 4; x.strokeRect(8, 8, W2 - 16, H2 - 16);
-    x.fillStyle = '#7ae6ff';
-    x.shadowBlur = 18; x.shadowColor = '#7ae6ff';
+    x.strokeStyle = '#D4AF37'; x.lineWidth = 4; x.strokeRect(8, 8, W2 - 16, H2 - 16);
+    x.fillStyle = '#D4AF37';
+    x.shadowBlur = 18; x.shadowColor = '#D4AF37';
     x.font = 'bold 54px "Courier New", monospace';
     x.textAlign = 'left';
     x.fillText('TFS_TILE', 40, 80);
@@ -5881,17 +5881,17 @@
     const aspectN = finalAspect === -1 ? 'CONFRONTATION' : (ASPECTS[finalAspect] ? ASPECTS[finalAspect].name : 'GENESIS');
     x.fillText(':: ' + (dailyMode ? 'DAILY — ' + todayString() : 'ENDLESS RUN') + ' :: ' + charN + ascLbl + ' :: ' + aspectN + ' ::', 40, 110);
     if (spriteReady) {
-      x.shadowBlur = 16; x.shadowColor = '#7ae6ff';
+      x.shadowBlur = 16; x.shadowColor = '#D4AF37';
       x.drawImage(sprite, W2 - 120, 40, 80, 80);
       x.shadowBlur = 0;
     }
-    x.strokeStyle = '#3a3a5e'; x.lineWidth = 1;
+    x.strokeStyle = '#3a2055'; x.lineWidth = 1;
     x.beginPath(); x.moveTo(40, 140); x.lineTo(W2 - 40, 140); x.stroke();
     const stats = [
-      { l: 'WAVE',      v: wave.toString(),           c: '#7ae6ff' },
-      { l: 'SCORE',     v: score.toLocaleString(),    c: '#ffd86b' },
-      { l: 'MAX COMBO', v: 'x' + maxCombo,            c: '#b6ff6b' },
-      { l: 'GRAZES',    v: runStatsLive.grazes.toString(), c: '#ff6bd4' },
+      { l: 'WAVE',      v: wave.toString(),           c: '#D4AF37' },
+      { l: 'SCORE',     v: score.toLocaleString(),    c: '#D4AF37' },
+      { l: 'MAX COMBO', v: 'x' + maxCombo,            c: '#8B3FC4' },
+      { l: 'GRAZES',    v: runStatsLive.grazes.toString(), c: '#8B3FC4' },
     ];
     const colW = (W2 - 80) / stats.length;
     stats.forEach((s, i) => {
@@ -5904,7 +5904,7 @@
       x.fillText(s.v, cx, 230);
       x.shadowBlur = 0;
     });
-    x.strokeStyle = '#3a3a5e';
+    x.strokeStyle = '#3a2055';
     x.beginPath(); x.moveTo(40, 270); x.lineTo(W2 - 40, 270); x.stroke();
     x.textAlign = 'left';
     x.fillStyle = '#888'; x.font = '11px "Courier New", monospace';
@@ -5917,7 +5917,7 @@
     x.textAlign = 'left';
     x.fillText(`META LV ${L.level}  •  ${countAchievements()}/20 ACHIEVEMENTS  •  STREAK ${meta.streak.count}  •  WEEK: ${currentWeeklyMod().name}`, 40, H2 - 30);
     x.textAlign = 'right';
-    x.fillStyle = '#7ae6ff'; x.font = 'bold 12px "Courier New", monospace';
+    x.fillStyle = '#D4AF37'; x.font = 'bold 12px "Courier New", monospace';
     x.fillText('tfs_tile.local', W2 - 40, H2 - 30);
     return c;
   }
@@ -5958,15 +5958,15 @@
     const url = shareableUrl(activeSeedStr, meta.selectedChar, meta.selectedAsc);
     try {
       await navigator.clipboard.writeText(url);
-      el.seedInfo.innerHTML = 'URL COPIED &mdash; <span style="color:#b6ff6b;">' + url.slice(0, 60) + (url.length > 60 ? '…' : '') + '</span>';
+      el.seedInfo.innerHTML = 'URL COPIED &mdash; <span style="color:#8B3FC4;">' + url.slice(0, 60) + (url.length > 60 ? '…' : '') + '</span>';
     } catch(e) {
-      el.seedInfo.innerHTML = 'COPY: <span style="color:#b6ff6b;">' + url + '</span>';
+      el.seedInfo.innerHTML = 'COPY: <span style="color:#8B3FC4;">' + url + '</span>';
     }
   }
 
   async function sendChallenge() {
     if (!activeSeedStr || !myReplay || myReplay.length === 0) {
-      el.seedInfo.innerHTML = '<span style="color:#ff6b6b;">NO RECORDED RUN TO CHALLENGE WITH</span>';
+      el.seedInfo.innerHTML = '<span style="color:#c0001a;">NO RECORDED RUN TO CHALLENGE WITH</span>';
       return;
     }
     el.seedInfo.innerHTML = 'UPLOADING CHALLENGE...';
@@ -5991,12 +5991,12 @@
       const url = window.location.origin + window.location.pathname + '?challenge=' + res.id;
       try {
         await navigator.clipboard.writeText(url);
-        el.seedInfo.innerHTML = 'CHALLENGE URL COPIED &mdash; <span style="color:#b6ff6b;">' + url.slice(0, 60) + (url.length > 60 ? '…' : '') + '</span>';
+        el.seedInfo.innerHTML = 'CHALLENGE URL COPIED &mdash; <span style="color:#8B3FC4;">' + url.slice(0, 60) + (url.length > 60 ? '…' : '') + '</span>';
       } catch(e) {
-        el.seedInfo.innerHTML = 'CHALLENGE: <span style="color:#b6ff6b;">' + url + '</span>';
+        el.seedInfo.innerHTML = 'CHALLENGE: <span style="color:#8B3FC4;">' + url + '</span>';
       }
     } catch(e) {
-      el.seedInfo.innerHTML = '<span style="color:#ff6b6b;">CHALLENGE FAILED: ' + e.message + '</span>';
+      el.seedInfo.innerHTML = '<span style="color:#c0001a;">CHALLENGE FAILED: ' + e.message + '</span>';
     }
   }
 
@@ -6038,11 +6038,11 @@
         saveMeta();
         renderMetaHud();
         try { history.replaceState(null, '', window.location.pathname); } catch(e) {}
-        showBanner(`CHALLENGE FROM ${activeChallenge.name}`, '#ffd86b');
+        showBanner(`CHALLENGE FROM ${activeChallenge.name}`, '#D4AF37');
         setTimeout(() => { ensureAudio(); startRun(); }, 1400);
         return;
       } catch (e) {
-        showBanner('CHALLENGE NOT FOUND', '#ff6b6b');
+        showBanner('CHALLENGE NOT FOUND', '#c0001a');
         try { history.replaceState(null, '', window.location.pathname); } catch(err) {}
         return;
       }
@@ -6071,7 +6071,7 @@
     saveMeta();
     renderMetaHud();
     try { history.replaceState(null, '', window.location.pathname); } catch(e) {}
-    showBanner('SHARED SEED — ' + parsed.seed.slice(0, 12), '#ffd86b');
+    showBanner('SHARED SEED — ' + parsed.seed.slice(0, 12), '#D4AF37');
     setTimeout(() => { ensureAudio(); startRun(); }, 900);
   })();
 

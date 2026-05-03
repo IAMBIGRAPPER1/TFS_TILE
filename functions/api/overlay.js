@@ -26,19 +26,19 @@ function renderHtml(state) {
   const wave = state.wave || 0;
   const combo = state.maxCombo || 0;
   const charAsc = ((state.char || 'tfs') + (state.asc ? ' A' + state.asc : '')).toUpperCase();
-  const live = state.live ? '<span style="color:#b6ff6b;">● LIVE</span>' : '<span style="color:#888;">BEST</span>';
+  const live = state.live ? '<span style="color:#8B3FC4;">● LIVE</span>' : '<span style="color:#888;">BEST</span>';
   return `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background: transparent; color:#e8e8f0; font-family:'Courier New',monospace; padding:20px; }
+  body { background: transparent; color:#F5F0E8; font-family:'Courier New',monospace; padding:20px; }
   .w { display:inline-flex; flex-direction:column; gap:6px; padding:14px 20px;
        background: rgba(5,5,16,0.85); border:2px solid #2a2a4a;
        box-shadow: 0 0 40px rgba(120,200,255,0.35); }
-  .name { font-size:18px; letter-spacing:3px; color:#7ae6ff; }
+  .name { font-size:18px; letter-spacing:3px; color:#D4AF37; }
   .meta { font-size:10px; letter-spacing:2px; color:#888; }
   .stats { display:flex; gap:18px; margin-top:4px; }
   .stat { display:flex; flex-direction:column; align-items:flex-start; }
-  .v { font-size:22px; color:#ffd86b; letter-spacing:2px; }
+  .v { font-size:22px; color:#D4AF37; letter-spacing:2px; }
   .l { font-size:9px; color:#888; letter-spacing:2px; }
 </style></head>
 <body>

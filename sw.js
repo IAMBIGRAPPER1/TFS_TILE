@@ -4,7 +4,7 @@
 // online features always reflect server state when connectivity is available.
 //
 // Bump CACHE_NAME to force all clients to evict the old cache + re-download.
-const CACHE_NAME = 'tfs-tile-v1';
+const CACHE_NAME = 'tfs-tile-v2-cathedral';
 const PRECACHE = [
   '/',
   '/index.html',
